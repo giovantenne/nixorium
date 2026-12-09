@@ -6,6 +6,20 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A computer locked from Lock screens no longer comes back unlocked after
+  its screen went blank (after 30 minutes without keyboard or mouse): GNOME
+  turned the classroom extension off while the screen was blank, and the
+  lock with it. The lock now returns as soon as the screen wakes. Signing out
+  or restarting still unlocks the computer.
+- Lock, unlock and messages now reach a computer whose screen is blank: the
+  screen wakes for them. After a lock or an unlock it goes blank again if
+  nobody touches the computer; after a message, when a timed message ends or
+  after 10 minutes. A message still disappears when the screen goes blank.
+- While the teacher's screen is shown, the students' screens no longer go
+  blank, and a blank screen wakes to show it.
+
 ## [3.16.0] - 2026-11-18
 
 ### Added

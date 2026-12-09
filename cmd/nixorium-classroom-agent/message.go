@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"time"
 
 	"github.com/giovantenne/nixorium/internal/classroomview"
 )
@@ -24,8 +25,29 @@ type messenger interface {
 	HideMessage() error
 }
 
+// messageAwake is how long a screen woken only to show a message stays on
+// when the message has no duration of its own.
+const messageAwake = 10 * time.Minute
+
+// ShowMessage shows the message even on a blank screen, which it wakes.
+// Such a screen goes blank again when a timed message ends, or after
+// messageAwake, if nobody touched the computer; the message goes with it.
 func (locker *extensionLocker) ShowMessage(text string, seconds int, untilUnlock bool) error {
-	return locker.messageCall("ShowMessage", text, int32(seconds), untilUnlock)
+	wokeAt, err := locker.callAwake("ShowMessage", text, int32(seconds), untilUnlock)
+	if !wokeAt.IsZero() {
+		time.AfterFunc(messageAwakeFor(seconds), func() { blankIfUntouched(wokeAt) })
+	}
+	if err != nil {
+		return errMessageUnavailable
+	}
+	return nil
+}
+
+func messageAwakeFor(seconds int) time.Duration {
+	if seconds > 0 {
+		return time.Duration(seconds) * time.Second
+	}
+	return messageAwake
 }
 
 func (locker *extensionLocker) HideMessage() error {

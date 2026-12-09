@@ -8,7 +8,9 @@
 // The teacher can also lock the computer: a full-screen cover takes the
 // keyboard and the mouse until the teacher unlocks it. The classroom agent,
 // in the same session, asks for it on the session bus. Logging out or
-// restarting always ends the lock.
+// restarting always ends the lock. A blank screen does not: GNOME disables
+// extensions while the screen is blank, even without a password, and the
+// lock comes back as soon as the screen wakes.
 //
 // While the teacher shows their screen, a second cover above everything,
 // the lock included, shows the latest picture the agent received, again
@@ -116,9 +118,19 @@ export default class NixoriumClassroomExtension extends Extension {
         this._nameId = Gio.bus_own_name_on_connection(Gio.DBus.session, BusName,
             Gio.BusNameOwnerFlags.NONE, null, null);
         this._watchUpdates();
+        // The teacher's lock outlives a blank screen (see disable()).
+        if (this._lockWanted)
+            this._setLocked(true);
     }
 
     disable() {
+        // A blank screen puts the session in GNOME's lock screen mode, which
+        // disables extensions without the 'unlock-dialog' session mode, even
+        // when the screen is not locked with a password. The same instance is
+        // enabled again when the screen wakes, so the lock is only remembered
+        // then; any other disable ends it.
+        if (Main.sessionMode.currentMode !== 'unlock-dialog')
+            this._lockWanted = false;
         this._noticeMonitor?.cancel();
         this._noticeMonitor = null;
         this._notice?.destroy();
@@ -190,6 +202,7 @@ export default class NixoriumClassroomExtension extends Extension {
 
     // D-Bus: called by the classroom agent.
     SetLocked(locked) {
+        this._lockWanted = Boolean(locked);
         this._setLocked(locked);
     }
 

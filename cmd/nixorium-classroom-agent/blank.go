@@ -51,18 +51,32 @@ func untouchedSince(idle time.Duration, wokeAt, now time.Time) bool {
 // blankIfUntouched blanks the screen again when nobody used the computer
 // since the classroom view woke it.
 func blankIfUntouched(wokeAt time.Time) {
+	if untouched(wokeAt) {
+		blankScreen()
+	}
+}
+
+// untouched reports whether nobody used the computer since wokeAt.
+func untouched(wokeAt time.Time) bool {
+	connection, err := dbus.ConnectSessionBus()
+	if err != nil {
+		return false
+	}
+	defer connection.Close()
+	var idle uint64
+	if callBus(connection.Object(idleMonitorName, "/org/gnome/Mutter/IdleMonitor/Core"), idleMonitorName+".GetIdletime").Store(&idle) != nil {
+		return false
+	}
+	return untouchedSince(time.Duration(idle)*time.Millisecond, wokeAt, time.Now())
+}
+
+func blankScreen() {
 	connection, err := dbus.ConnectSessionBus()
 	if err != nil {
 		return
 	}
 	defer connection.Close()
-	var idle uint64
-	if callBus(connection.Object(idleMonitorName, "/org/gnome/Mutter/IdleMonitor/Core"), idleMonitorName+".GetIdletime").Store(&idle) != nil {
-		return
-	}
-	if untouchedSince(time.Duration(idle)*time.Millisecond, wokeAt, time.Now()) {
-		_ = callBus(connection.Object(screenSaverName, "/org/gnome/ScreenSaver"), screenSaverName+".SetActive", true).Err
-	}
+	_ = callBus(connection.Object(screenSaverName, "/org/gnome/ScreenSaver"), screenSaverName+".SetActive", true).Err
 }
 
 // sessionLocked reports whether logind marks this user's graphical session as

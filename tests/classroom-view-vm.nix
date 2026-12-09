@@ -257,6 +257,68 @@ pkgs.testers.runNixOSTest {
     client.succeed("loginctl show-session \"$(loginctl list-sessions --no-legend | awk '$3 == \"student\" { print $1; exit }')\" -p LockedHint | grep -Fx LockedHint=no")
     client.succeed("${agent} probe --thumbnail /tmp/thumb-blank.jpg nixorium-classroom-connect | grep -E '^thumbnail width='")
 
+    # A blank screen disables the extension (GNOME's lock screen mode, even
+    # without a password), but the teacher's lock comes back when it wakes.
+    # Disabling the extension any other way still ends the lock.
+    extension_active = extensions + "info nixorium-classroom@nixorium.org' | grep -qE 'State: (ENABLED|ACTIVE)'"
+    client.succeed("${agent} probe --lock on nixorium-classroom-connect | grep -F 'lock.state locked=true'")
+    client.succeed(saver + "SetActive true'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.wait_until_succeeds("! " + extension_active, timeout=30)
+    client.succeed(saver + "SetActive false'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F false", timeout=10)
+    client.wait_until_succeeds(extension_active, timeout=30)
+    client.wait_until_succeeds(classroom_property + "Locked' | grep -F true", timeout=30)
+    client.fail(super_key)
+    client.succeed(extensions + "disable nixorium-classroom@nixorium.org'")
+    client.succeed(extensions + "enable nixorium-classroom@nixorium.org'")
+    client.wait_until_succeeds(extension_active, timeout=30)
+    client.wait_until_succeeds(classroom_property + "Locked' | grep -F false", timeout=30)
+    client.succeed(super_key)
+
+    # A lock or an unlock sent to a blank screen wakes it, reaches the
+    # extension and lets the screen go blank again (nobody touched it).
+    client.succeed(saver + "SetActive true'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.wait_until_succeeds("! " + extension_active, timeout=30)
+    client.succeed("${agent} probe --lock on nixorium-classroom-connect | grep -F 'lock.state locked=true'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.succeed("${agent} probe --lock off nixorium-classroom-connect | grep -F 'lock.state locked=false'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.succeed(saver + "SetActive false'")
+    client.wait_until_succeeds(extension_active, timeout=30)
+    client.succeed(classroom_property + "Locked' | grep -F false")
+
+    # A message sent to a blank screen wakes it and is shown.
+    client.succeed(saver + "SetActive true'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.wait_until_succeeds("! " + extension_active, timeout=30)
+    client.succeed("${agent} probe --message 'On a blank screen' 0 nixorium-classroom-connect | grep -F 'message.shown'")
+    client.succeed(saver + "GetActive' | grep -F false")
+    client.succeed(classroom_property + "MessageShown' | grep -F true")
+    client.succeed("${agent} probe --message-hide nixorium-classroom-connect | grep -F 'message.hidden'")
+
+    # The teacher's screen wakes a blank screen and, like a video player,
+    # asks GNOME not to blank it while it is shown; the request ends with it.
+    inhibited = "su - student -c 'DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus gdbus call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager --method org.gnome.SessionManager.IsInhibited 8'"
+    client.succeed(inhibited + " | grep -F false")
+    client.succeed(saver + "SetActive true'")
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.wait_until_succeeds("! " + extension_active, timeout=30)
+    client.succeed("(${agent} probe --show /tmp/thumb.jpg 8 nixorium-classroom-connect > /tmp/show-blank.log 2>&1 &)")
+    client.wait_until_succeeds("grep -F broadcast.shown /tmp/show-blank.log", timeout=20)
+    client.succeed(saver + "GetActive' | grep -F false")
+    client.succeed(classroom_property + "Broadcasting' | grep -F true")
+    client.succeed(inhibited + " | grep -F true")
+    # The second reply is the end of the showing.
+    client.wait_until_succeeds("test $(grep -c broadcast.shown /tmp/show-blank.log) -ge 2", timeout=30)
+    client.wait_until_succeeds(inhibited + " | grep -F false", timeout=10)
+    # Nobody touched the computer: the screen woken for the showing is blank again.
+    client.wait_until_succeeds(saver + "GetActive' | grep -F true", timeout=10)
+    client.succeed(saver + "SetActive false'")
+    client.wait_until_succeeds(extension_active, timeout=30)
+    client.wait_until_succeeds(classroom_property + "Broadcasting' | grep -F false", timeout=30)
+
     # The student's terminal cannot stop the agent or its extension helper:
     # a manual stop is refused, and a killed agent starts again by itself.
     client.fail("systemctl --user -M student@ stop nixorium-classroom-agent")
