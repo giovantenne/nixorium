@@ -8,6 +8,14 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A student computer no longer stops before the login screen with "Failed
+  to start Restore the configured student workspace before login" when a
+  module changed the permissions of the student home folder, for example to
+  give the teacher or admin access to `public_html`. The restore now puts the
+  folder back to the student only, says so in its log, and continues;
+  starting from a previous entry in the boot menu also works again. A
+  computer still stopped this way can be repaired from a text console:
+  Ctrl+Alt+F3, sign in as admin, `sudo chmod 0700 /home/student`, restart.
 - A computer locked from Lock screens no longer comes back unlocked after
   its screen went blank (after 30 minutes without keyboard or mouse): GNOME
   turned the classroom extension off while the screen was blank, and the

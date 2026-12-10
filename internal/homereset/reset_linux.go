@@ -570,8 +570,11 @@ func preflight(config Config) (resetAccount, error) {
 	if home.Mnt_id == snapshots.Mnt_id {
 		return account, errors.New("home and snapshots must have distinct mounts")
 	}
-	if home.Uid != uint32(account.uid) || home.Gid != uint32(account.gid) || home.Mode&0777 != 0700 {
+	if home.Uid != uint32(account.uid) || home.Gid != uint32(account.gid) {
 		return account, errors.New("unexpected home ownership or permissions")
+	}
+	if err := repairHomeMode(account.home); err != nil {
+		return account, err
 	}
 	if err := loginBarrier(config, account.uid); err != nil {
 		return account, err
@@ -583,6 +586,34 @@ func preflight(config Config) (resetAccount, error) {
 		return account, err
 	}
 	return account, nil
+}
+
+// repairHomeMode restores mode 0700 without an ACL on the student home root.
+// A module that grants another account a right there (an ACL or a group
+// bit) would otherwise stop every boot. The owner and the subvolume mount are
+// already verified; only the root's own mode and ACL change, never content.
+func repairHomeMode(home string) error {
+	return withDirectory(home, func(fd int, stat unix.Statx_t) error {
+		acl := false
+		for _, name := range []string{"system.posix_acl_access", "system.posix_acl_default"} {
+			if _, err := unix.Fgetxattr(fd, name, nil); err == nil {
+				acl = true
+				if err := unix.Fremovexattr(fd, name); err != nil && !errors.Is(err, unix.ENODATA) {
+					return fmt.Errorf("remove home ACL: %w", err)
+				}
+			} else if !errors.Is(err, unix.ENODATA) && !errors.Is(err, unix.EOPNOTSUPP) {
+				return fmt.Errorf("read home ACL: %w", err)
+			}
+		}
+		if stat.Mode&07777 == 0700 && !acl {
+			return nil
+		}
+		if err := unix.Fchmod(fd, 0700); err != nil {
+			return fmt.Errorf("restore home mode: %w", err)
+		}
+		fmt.Fprintf(os.Stderr, "Restored mode 0700 and removed any ACL on %s (was %04o, ACL %t): a module must not change the student home folder.\n", home, stat.Mode&07777, acl)
+		return nil
+	})
 }
 
 func trustedDirectory(name string) error {

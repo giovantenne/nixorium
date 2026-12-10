@@ -50,6 +50,8 @@ let
     boot.loader.grub.enable = true;
     boot.loader.timeout = 1;
     users.users.student = { isNormalUser = true; uid = 2000; group = "users"; };
+    # The administrator's way in when the reset keeps the login closed.
+    users.users.admin = { isNormalUser = true; uid = 1000; group = "users"; extraGroups = [ "wheel" ]; password = "admin-test"; };
     users.groups.nixorium-staff = {};
     environment.systemPackages = [ pkgs.btrfs-progs ];
     environment.etc = lib.optionalAttrs (!editorQualification) {
@@ -74,8 +76,13 @@ let
         mkdir -p /var/lib/home-snapshots
         mount -o subvol=@home-student /dev/vdb /home/student
         mount -o subvol=@snapshots /dev/vdb /var/lib/home-snapshots
-        chown student:users /home/student
-        chmod 0700 /home/student
+        # Only the first boot prepares the root, so a later mode or ACL change
+        # reaches the reset as a module would leave it.
+        if [ ! -e /var/lib/reset-fixture-ready ]; then
+          chown student:users /home/student
+          chmod 0700 /home/student
+          touch /var/lib/reset-fixture-ready
+        fi
       '';
       restartIfChanged = false;
     };
@@ -162,6 +169,16 @@ pkgs.testers.runNixOSTest {
     managed.succeed("grep -q '\"editor.fontSize\":19' /home/student/.config/Code/User/settings.json; grep -qx 'updated lesson' /home/student/Documents/Teaching/lesson.txt; grep -qx 'theme = dark' /home/student/.config/ghostty/config")
     managed.succeed("cmp /etc/home-files-test-fixture /home/student/Documents/Teaching/image.bin; test -f /home/student/Documents/Teaching/added.txt; test ! -e /home/student/Documents/Teaching/removed.txt; test -z \"$(ls -A /home/student/Documents/Teaching/Empty)\"")
     check_home_modes()
+    # A module that grants another account a right on the home root (an ACL
+    # or a group bit) no longer stops the boot: the reset restores 0700
+    # without an ACL and says so in the journal.
+    managed.succeed("setfacl -m u:admin:--x /home/student; chmod 0750 /home/student; test \"$(stat -c %a /home/student)\" = 750; test -n \"$(getfacl -cs /home/student)\"")
+    managed.reboot()
+    managed.wait_for_unit("display-manager.service")
+    managed.succeed("test -f /run/reset-fixture-login-started; test ! -e /run/nologin")
+    managed.succeed("test \"$(stat -c '%u:%g:%a' /home/student)\" = 2000:100:700; test -z \"$(getfacl -cs /home/student)\"")
+    managed.succeed("journalctl -b -u home-reset.service | grep -q 'Restored mode 0700 and removed any ACL on /home/student (was 0750, ACL true)'")
+    check_home_modes()
     managed.succeed("grep -q '${nextSeed}' /var/lib/home-snapshots/.workspace-reset/success.json; echo session-sentinel > /home/student/session-sentinel")
     managed.succeed("systemd-run --unit=student-session-fixture --uid=student /run/current-system/sw/bin/sleep infinity")
     managed.wait_for_unit("student-session-fixture.service")
@@ -181,5 +198,16 @@ pkgs.testers.runNixOSTest {
     managed.succeed("grep -qx session-sentinel /home/student/session-sentinel")
     managed.fail("systemctl start home-reset.service")
     managed.succeed("grep -qx session-sentinel /home/student/session-sentinel")
+    # With the login closed, the administrator still logs in on a text
+    # console (Ctrl+Alt+F3) with the account password and repairs the computer.
+    managed.send_key("ctrl-alt-f3")
+    managed.wait_until_tty_matches("3", "login: ")
+    managed.send_chars("admin\n")
+    managed.wait_until_tty_matches("3", "Password: ")
+    managed.send_chars("admin-test\n")
+    managed.wait_until_succeeds("pgrep -u admin -x bash")
+    managed.send_chars("touch /tmp/admin-console-login\n")
+    managed.wait_for_file("/tmp/admin-console-login")
+    managed.succeed("test \"$(stat -c %U /tmp/admin-console-login)\" = admin")
   '';
 }
