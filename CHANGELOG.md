@@ -16,6 +16,13 @@ The project follows [Semantic Versioning](https://semver.org/).
   starting from a previous entry in the boot menu also works again. A
   computer still stopped this way can be repaired from a text console:
   Ctrl+Alt+F3, sign in as admin, `sudo chmod 0700 /home/student`, restart.
+- A service added by a module that runs as the student account and starts
+  before the home restore no longer stops the computer before the login
+  screen at every boot. The restore now stops that service's programs, names
+  them in its log, and continues.
+- A full disk no longer stops the home restore. When less than 1 GB is free,
+  the restore first deletes the oldest snapshots of the student home, as
+  many as needed.
 - A computer locked from Lock screens no longer comes back unlocked after
   its screen went blank (after 30 minutes without keyboard or mouse): GNOME
   turned the classroom extension off while the screen was blank, and the

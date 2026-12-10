@@ -163,6 +163,9 @@ func runReset(config Config, restore restoreFunc) error {
 	if evidence.pending != nil {
 		return recoverReset(config, account, evidence, restore)
 	}
+	if err := freeSpace(config); err != nil {
+		return err
+	}
 	return freshReset(config, account, restore)
 }
 
@@ -576,6 +579,9 @@ func preflight(config Config) (resetAccount, error) {
 	if err := repairHomeMode(account.home); err != nil {
 		return account, err
 	}
+	if err := stopAccountProcesses(config, account.uid); err != nil {
+		return account, err
+	}
 	if err := loginBarrier(config, account.uid); err != nil {
 		return account, err
 	}
@@ -686,6 +692,155 @@ func mountedSubvolume(name, subvolume string) (unix.Statx_t, error) {
 		return errors.New("home or snapshot mount does not match the declared layout")
 	})
 	return result, err
+}
+
+// minimumFree is the space a fresh reset wants on the home filesystem:
+// 1 GiB, or a tenth of a smaller filesystem.
+const minimumFree = 1 << 30
+
+// freeSpace deletes the oldest published snapshots, one at a time, while the
+// home filesystem has less than minimumFree available: a full disk would
+// otherwise stop the reset, and with it the login, at every boot.
+func freeSpace(config Config) error {
+	want := uint64(minimumFree)
+	available := func() (uint64, error) {
+		var filesystem unix.Statfs_t
+		if err := unix.Statfs(snapshotRoot, &filesystem); err != nil {
+			return 0, err
+		}
+		if total := filesystem.Blocks * uint64(filesystem.Bsize) / 10; total < want {
+			want = total
+		}
+		return filesystem.Bavail * uint64(filesystem.Bsize), nil
+	}
+	free, err := available()
+	if err != nil {
+		return err
+	}
+	for keep := maxSnapshots - 1; keep >= 0 && free < want; keep-- {
+		if _, err := os.Lstat(fmt.Sprintf("%s/snapshot-%d", publishedSnapshots, keep+1)); errors.Is(err, os.ErrNotExist) {
+			continue
+		} else if err != nil {
+			return err
+		}
+		fmt.Fprintf(os.Stderr, "Low disk space (%d MiB free): deleting the oldest student home snapshot, snapshot-%d.\n", free>>20, keep+1)
+		if err := pruneSnapshots(config, keep); err != nil {
+			return err
+		}
+		// Btrfs frees the space of a deleted subvolume in the background.
+		if err := command(config.Btrfs, "subvolume", "sync", snapshotRoot); err != nil {
+			return err
+		}
+		if free, err = available(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// stopAccountProcesses ends every process of the managed account while the
+// login is still closed. At this point of the boot such a process can only
+// be a service a module started as the student; refusing would repeat at
+// every boot. A process that keeps coming back still stops the reset.
+func stopAccountProcesses(config Config, uid int) error {
+	if err := loginClosed(config); err != nil {
+		return err
+	}
+	for attempt := 0; attempt < 50; attempt++ {
+		processes, err := accountProcesses(uid)
+		if err != nil {
+			return err
+		}
+		if len(processes) == 0 {
+			return nil
+		}
+		for _, process := range processes {
+			if attempt == 0 {
+				fmt.Fprintf(os.Stderr, "Stopping %s (pid %d), which runs as the student before login: a service must not use the student account before the restore.\n", strconv.QuoteToASCII(process.name), process.pid)
+			}
+			if err := unix.Kill(process.pid, unix.SIGKILL); err != nil && !errors.Is(err, unix.ESRCH) {
+				return err
+			}
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	return nil
+}
+
+type accountProcess struct {
+	pid  int
+	name string
+}
+
+// accountProcesses lists the processes whose real, effective, saved or
+// filesystem user is uid.
+func accountProcesses(uid int) ([]accountProcess, error) {
+	entries, err := os.ReadDir("/proc")
+	if err != nil {
+		return nil, err
+	}
+	var result []accountProcess
+	for _, entry := range entries {
+		pid, err := strconv.Atoi(entry.Name())
+		if err != nil {
+			continue
+		}
+		data, err := os.ReadFile("/proc/" + entry.Name() + "/status")
+		if errors.Is(err, os.ErrNotExist) || errors.Is(err, unix.ESRCH) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		found := false
+		name := ""
+		for _, line := range strings.Split(string(data), "\n") {
+			if value, ok := strings.CutPrefix(line, "Name:"); ok {
+				name = strings.TrimSpace(value)
+				continue
+			}
+			if !strings.HasPrefix(line, "Uid:") {
+				continue
+			}
+			fields := strings.Fields(line)
+			if len(fields) != 5 {
+				return nil, errors.New("cannot establish process ownership")
+			}
+			found = true
+			for _, field := range fields[1:] {
+				if field == strconv.Itoa(uid) {
+					result = append(result, accountProcess{pid, name})
+					break
+				}
+			}
+		}
+		if !found {
+			return nil, errors.New("cannot establish process ownership")
+		}
+	}
+	return result, nil
+}
+
+// loginClosed checks that no login can have started: the barrier file is
+// held by root and both login services are stopped.
+func loginClosed(config Config) error {
+	info, err := os.Lstat("/run/nologin")
+	if err != nil {
+		return errors.New("login barrier is not held")
+	}
+	if !info.Mode().IsRegular() || info.Sys().(*syscall.Stat_t).Uid != 0 || info.Mode().Perm()&0022 != 0 {
+		return errors.New("untrusted login barrier")
+	}
+	for _, unit := range []string{"systemd-user-sessions.service", "display-manager.service"} {
+		output, err := commandOutput(config.Systemctl, "show", "--property=ActiveState", "--value", "--no-ask-password", unit)
+		if err != nil {
+			return errors.New("cannot establish login service state")
+		}
+		if state := strings.TrimSpace(string(output)); state != "inactive" && state != "failed" {
+			return errors.New("login services must be stopped before reset")
+		}
+	}
+	return nil
 }
 
 func loginBarrier(config Config, uid int) error {

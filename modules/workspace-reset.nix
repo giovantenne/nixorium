@@ -48,7 +48,8 @@
       ProtectControlGroups = true;
       RestrictAddressFamilies = [ "AF_UNIX" ];
       ReadWritePaths = [ "/home/${labSettings.studentUser}" "/var/lib/home-snapshots" ];
-      CapabilityBoundingSet = [ "CAP_CHOWN" "CAP_DAC_OVERRIDE" "CAP_FOWNER" "CAP_FSETID" "CAP_SYS_ADMIN" ];
+      # CAP_KILL stops programs a service started as the student before login.
+      CapabilityBoundingSet = [ "CAP_CHOWN" "CAP_DAC_OVERRIDE" "CAP_FOWNER" "CAP_FSETID" "CAP_KILL" "CAP_SYS_ADMIN" ];
     };
   };
 }

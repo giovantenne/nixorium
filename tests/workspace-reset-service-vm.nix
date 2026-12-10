@@ -86,6 +86,13 @@ let
       '';
       restartIfChanged = false;
     };
+    # A misordered site service that runs as the student before the reset.
+    systemd.services.student-early = {
+      wantedBy = [ "multi-user.target" ];
+      before = [ "home-reset.service" ];
+      unitConfig.ConditionPathExists = "/var/lib/student-early";
+      serviceConfig = { User = "student"; ExecStart = "${pkgs.coreutils}/bin/sleep infinity"; };
+    };
     # A small login consumer makes ordering and failure propagation observable
     # without claiming to exercise GNOME or a real graphical student session.
     systemd.services.display-manager = {
@@ -178,6 +185,29 @@ pkgs.testers.runNixOSTest {
     managed.succeed("test -f /run/reset-fixture-login-started; test ! -e /run/nologin")
     managed.succeed("test \"$(stat -c '%u:%g:%a' /home/student)\" = 2000:100:700; test -z \"$(getfacl -cs /home/student)\"")
     managed.succeed("journalctl -b -u home-reset.service | grep -q 'Restored mode 0700 and removed any ACL on /home/student (was 0750, ACL true)'")
+    check_home_modes()
+
+    # A service started as the student before the reset is stopped, and the
+    # computer still reaches the login.
+    managed.succeed("touch /var/lib/student-early")
+    managed.reboot()
+    managed.wait_for_unit("display-manager.service")
+    managed.succeed("test -f /run/reset-fixture-login-started")
+    managed.succeed("journalctl -b -u home-reset.service | grep -q 'which runs as the student before login'")
+    managed.succeed("rm /var/lib/student-early")
+
+    # A student who fills the disk does not stop the next boots: the reset
+    # deletes the oldest home snapshots while space is low, down to the one
+    # holding the large file.
+    managed.succeed("free=$(df --output=avail -B1M /home/student | tail -1); fallocate -l $((free - 20))M /home/student/big; sync")
+    managed.reboot()
+    managed.wait_for_unit("display-manager.service")
+    managed.succeed("test -f /run/reset-fixture-login-started; test ! -e /home/student/big")
+    managed.succeed("journalctl -b -u home-reset.service | grep -q 'Low disk space'")
+    managed.reboot()
+    managed.wait_for_unit("display-manager.service")
+    managed.succeed("test -f /run/reset-fixture-login-started")
+    managed.succeed("test \"$(df --output=avail -B1M /home/student | tail -1)\" -gt 100")
     check_home_modes()
     managed.succeed("grep -q '${nextSeed}' /var/lib/home-snapshots/.workspace-reset/success.json; echo session-sentinel > /home/student/session-sentinel")
     managed.succeed("systemd-run --unit=student-session-fixture --uid=student /run/current-system/sw/bin/sleep infinity")

@@ -3,7 +3,6 @@ package homereset
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"os/exec"
 	"os/user"
@@ -112,9 +111,23 @@ func TestResetLifecycleVM(t *testing.T) {
 		if err := process.Start(); err != nil {
 			t.Fatal(err)
 		}
-		defer func() { _ = process.Process.Kill(); _ = process.Wait() }()
-		// The kernel truncates the process name, so match only the PID.
-		rejected(t, config, fmt.Sprintf("still has running processes (pid %d, ", process.Process.Pid))
+		exited := make(chan error, 1)
+		go func() { exited <- process.Wait() }()
+		// Before login such a process is a service misusing the account: the
+		// reset stops it instead of refusing at every boot.
+		if err := stopAccountProcesses(config, 2000); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case <-exited:
+		case <-time.After(5 * time.Second):
+			_ = process.Process.Kill()
+			t.Fatal("student process survived")
+		}
+		if remaining, err := accountProcesses(2000); err != nil || len(remaining) != 0 {
+			t.Fatal("student processes remain", remaining, err)
+		}
+		intactHome(t)
 	})
 	t.Run("symlink-parent", func(t *testing.T) {
 		linkFixture(t, "/outside-home", home+"/.config")
