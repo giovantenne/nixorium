@@ -535,7 +535,9 @@ with a known address stays off:
 The boot shows `Failed to start Restore the configured student workspace
 before login` and no login screen appears. The student home is restored at
 every boot; when that cannot finish, login stays closed so nobody works in a
-half-restored home. The computer still answers SSH from the controller.
+half-restored home. The computer still answers SSH from the controller, and
+admin can sign in on a text console: press Ctrl+Alt+F3 and use the admin
+password. This also works on the controller.
 
 A computer that was switched off during the restore repairs itself at the next
 boot: before the snapshot of the old home exists, the restore starts again;
@@ -547,9 +549,15 @@ ssh root@<client-address> 'journalctl -b -u home-reset.service --no-pager | tail
 ssh root@<client-address> 'ls -la /var/lib/home-snapshots/.workspace-reset'
 ```
 
-- `managed account still has running processes (pid …, "…")`: a service ran as
-  the student during the restore. Nothing changed in the home and the next
-  boot tries again; report the named process if it repeats.
+- `managed account still has running processes (pid …, "…")`: a service
+  started as the student kept coming back while the restore stopped it.
+  Nothing changed in the home and the next boot tries again; remove or fix the
+  module that starts it. The restore stops such programs once by itself and
+  names them in its log with `which runs as the student before login`.
+- `unexpected home ownership or permissions`: the student home folder belongs
+  to another account. Its mode and ACL are repaired by the restore itself
+  (`Restored mode 0700` in its log); a module that changes them must be
+  removed all the same.
 - `automatic recovery of an interrupted reset already failed`, or any other
   message with `administrator recovery is required`: the computer stays
   closed. Keep every file in `.workspace-reset`, especially `previous`, which
