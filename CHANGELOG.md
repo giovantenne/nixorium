@@ -6,6 +6,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.16.1] - 2026-12-10
+
 ### Fixed
 
 - A student computer no longer stops before the login screen with "Failed
