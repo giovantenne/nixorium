@@ -230,7 +230,14 @@ pkgs.testers.runNixOSTest {
     managed.succeed("grep -qx session-sentinel /home/student/session-sentinel")
     # With the login closed, the administrator still logs in on a text
     # console (Ctrl+Alt+F3) with the account password and repairs the computer.
-    managed.send_key("ctrl-alt-f3")
+    # On a slow runner the key can arrive before logind listens for it, so
+    # press it again until the console on tty3 is running.
+    managed.wait_for_unit("systemd-logind.service")
+    for _ in range(30):
+        managed.send_key("ctrl-alt-f3")
+        if managed.execute("systemctl is-active autovt@tty3.service getty@tty3.service | grep -qx active")[0] == 0:
+            break
+        managed.sleep(2)
     managed.wait_until_tty_matches("3", "login: ")
     managed.send_chars("admin\n")
     managed.wait_until_tty_matches("3", "Password: ")

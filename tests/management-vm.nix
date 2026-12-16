@@ -668,7 +668,8 @@ in
     controller.succeed("systemctl stop nixorium-remote-install.service; su - admin -c " + shlex.quote("python3 -c " + shlex.quote(write_resolved)))
     controller.succeed(f"chmod 0600 /var/lib/nixorium/remote-install/{resolved_id}.json /var/lib/nixorium/coordination/usb-reservation.json; systemctl start nixorium-remote-install.service")
     controller.wait_for_unit("nixorium-remote-install.service")
-    controller.succeed(f"test ! -e /var/lib/nixorium/coordination/usb-reservation.json; test -f /var/lib/nixorium/remote-install/{resolved_id}.json")
+    # The service removes the stale reservation after it starts; on a slow runner that takes a moment.
+    controller.wait_until_succeeds(f"test ! -e /var/lib/nixorium/coordination/usb-reservation.json; test -f /var/lib/nixorium/remote-install/{resolved_id}.json")
     controller.succeed("su - admin -c " + shlex.quote("python3 -c " + shlex.quote(ipc_probe)))
     controller.succeed("systemd-run --quiet --unit=nixorium-test-operation-holder --uid=admin /run/current-system/sw/bin/flock /var/lib/nixorium/coordination/operation.lock /run/current-system/sw/bin/sleep infinity; systemctl is-active --quiet nixorium-test-operation-holder.service")
     controller.wait_until_succeeds("! flock -n /var/lib/nixorium/coordination/operation.lock true")
