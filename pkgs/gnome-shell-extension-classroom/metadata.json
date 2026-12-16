@@ -2,6 +2,6 @@
   "uuid": "nixorium-classroom@nixorium.org",
   "name": "Nixorium classroom",
   "description": "Keeps the screen sharing indicator visible while the teacher views this computer, without a stop button, covers the screen while the teacher locks it, and shows the teacher's messages.",
-  "shell-version": ["50"],
+  "shell-version": ["50", "51"],
   "url": "https://nixorium.org"
 }

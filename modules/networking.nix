@@ -47,7 +47,7 @@ in
   # and mDNS announces that real name.
   networking.hostName = if shared then "nixorium-client" else hostName;
   environment.etc.hostname.enable = lib.mkIf shared (lib.mkForce false);
-  services.avahi.hostName = lib.mkIf shared (lib.mkDefault "");
+  services.avahi.hostName = lib.mkIf shared (lib.mkOverride 900 "");
   system.name = lib.mkIf shared "nixorium-client-${nixoriumClass.id}";
   # Name-independent client network. NetworkManager already runs on every
   # host, so one declarative profile for any wired Ethernet device (wireless,

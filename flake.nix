@@ -2,7 +2,7 @@
   description = "Nixorium - reproducible NixOS lab infrastructure";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -200,7 +200,7 @@
           schemaVersion = 2;
           source = "github:NixOS/nixpkgs";
           # Recommendation, not permission to evaluate a deployment-owned pin.
-          channel = "nixos-26.05";
+          channel = "nixos-26.11";
           # Read upstream's own lock: a downstream follows override must not
           # masquerade as the revision used by the upstream source tree.
           referenceRevision = let lock = builtins.fromJSON (builtins.readFile ./flake.lock);

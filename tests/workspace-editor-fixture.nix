@@ -53,7 +53,7 @@ in
         NIXORIUM_TEST_EXTENSION_VERSION = extension.version;
         NIXORIUM_TEST_EXTENSION_PATH = "${extension}/share/vscode/extensions/ritwickdey.liveserver";
       };
-      path = [ pkgs.coreutils pkgs.dbus ];
+      path = [ pkgs.bash pkgs.coreutils pkgs.dbus ];
       script = ''
         mkdir -p /home/student/editor-project
         printf '<!doctype html><html><head></head><body>nixorium-editor-proof</body></html>\n' > /home/student/editor-project/index.html

@@ -526,7 +526,7 @@ assert subnetLab.nixosConfigurations.pc01.config.services.timesyncd.servers == [
 assert subnetLab.nixosConfigurations.pc01.config.services.timesyncd.fallbackServers == [ ];
 assert subnetLab.nixosConfigurations.pc01.config.networking.timeServers == [ "10.23.4.227" ];
 assert subnetLab.nixosConfigurations.pc01.config.environment.etc."systemd/timesyncd.conf".text
-  == "[Time]\nNTP=10.23.4.227\nFallbackNTP=\n";
+  == "[Time]\nFallbackNTP=\nNTP=10.23.4.227\n\n";
 assert roleInterfaceLab.nixosConfigurations.pc01.config.services.timesyncd.servers == [ "10.0.0.99" ];
 assert roleInterfaceLab.nixosConfigurations.pc01.config.services.timesyncd.fallbackServers == [ ];
 assert lib.hasInfix "allow 10.0.0.0/24\n" roleInterfaceLab.nixosConfigurations.pc99.config.services.chrony.extraConfig;
