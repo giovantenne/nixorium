@@ -6,6 +6,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-17
+
 ### Changed
 
 - New laboratories start on NixOS 26.11. An existing laboratory keeps its
