@@ -50,7 +50,7 @@
         "hunspell",
         "hunspellDicts.en_US",
         "hunspellDicts.it_IT",
-        "jdk21",
+        "jdk25",
         "jq",
         "liberation_ttf",
         "libreoffice-qt",

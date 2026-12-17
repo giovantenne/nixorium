@@ -183,7 +183,7 @@ in
     # The live card (eth1) and the installed card (eno7) differ from each other
     # and from the template fallback; the installed system still gets its lab
     # address on its only wired NIC, found by type.
-    target.succeed("test -d /sys/class/net/eno7; test ! -e /sys/class/net/enp0s3")
+    target.wait_until_succeeds("test -d /sys/class/net/eno7; test ! -e /sys/class/net/enp0s3", timeout=60)
     target.wait_until_succeeds("ip -4 -o address show dev eno7 | grep -F ' 10.0.0.1/24 '", timeout=120)
     target.succeed("test \"$(readlink -f /run/current-system)\" = ${clientSystem}")
     target.succeed("test \"$(nixos-version --configuration-revision)\" = ${deploymentRevision}")

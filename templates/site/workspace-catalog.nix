@@ -34,7 +34,7 @@
     { id = "ms-python.debugpy"; package = "vscode-extensions.ms-python.debugpy"; requiredExtensions = [ "ms-python.python" ]; writable = true; }
     { id = "ms-python.vscode-pylance"; package = "vscode-extensions.ms-python.vscode-pylance"; requiredExtensions = [ "ms-python.python" ]; }
     # Java
-    { id = "redhat.java"; package = "vscode-extensions.redhat.java"; requiredPackages = [ "jdk21" ]; }
+    { id = "redhat.java"; package = "vscode-extensions.redhat.java"; requiredPackages = [ "jdk25" ]; }
     { id = "vscjava.vscode-java-debug"; package = "vscode-extensions.vscjava.vscode-java-debug"; requiredExtensions = [ "redhat.java" ]; writable = true; }
     { id = "vscjava.vscode-java-test"; package = "vscode-extensions.vscjava.vscode-java-test"; requiredExtensions = [ "redhat.java" "vscjava.vscode-java-debug" ]; }
     { id = "vscjava.vscode-maven"; package = "vscode-extensions.vscjava.vscode-maven"; requiredPackages = [ "maven" ]; writable = true; }

@@ -88,11 +88,11 @@ assert builtins.length programmingExtensions == 15;
 assert builtins.elem "ms-python.vscode-pylance" programmingExtensions;
 assert builtins.elem "mysql-workbench.desktop" programming.effective.desktop.favorites;
 assert builtins.all (package: builtins.elem package programming.requiredPackages)
-  [ "gcc" "gdb" "jdk21" "maven" "php" "python3" "vscode" "mysql-workbench" ];
+  [ "gcc" "gdb" "jdk25" "maven" "php" "python3" "vscode" "mysql-workbench" ];
 # The Java extension runs on the lab's JDK; a profile without it is untouched.
-assert programmingSettings."java.jdt.ls.java.home" == pkgs.jdk21.home;
+assert programmingSettings."java.jdt.ls.java.home" == pkgs.jdk25.home;
 assert programmingSettings."java.configuration.runtimes"
-  == [ { name = "JavaSE-21"; path = pkgs.jdk21.home; default = true; } ];
+  == [ { name = "JavaSE-25"; path = pkgs.jdk25.home; default = true; } ];
 assert !(builtins.any (lib.hasPrefix "java.") (builtins.attrNames (seedSettings withoutJava)));
 assert !(builtins.any (lib.hasPrefix "java.") (builtins.attrNames (seedSettings example)));
 assert rejects (resolveFor initialPackages [] programmingJSON);

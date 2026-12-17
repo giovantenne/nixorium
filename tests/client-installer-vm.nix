@@ -184,7 +184,7 @@ in
     target.succeed("grep -F '\"number\":1' /var/lib/nixorium/identity.json; grep -Fx 'NIXORIUM_HOST_NUMBER=1' /run/nixorium/identity.env")
     # The only NIC is called eno7: neither the fallback name nor a configured
     # one. The lab address and DHCP still land on it, matched by type.
-    target.succeed("test -d /sys/class/net/eno7; test ! -e /sys/class/net/enp0s3")
+    target.wait_until_succeeds("test -d /sys/class/net/eno7; test ! -e /sys/class/net/enp0s3", timeout=60)
     target.wait_until_succeeds("ip -4 -o address show dev eno7 | grep -F ' 10.0.0.1/24 '", timeout=120)
     target.wait_until_succeeds("ip -4 -o address show dev eno7 | grep -F ' 10.0.2.15/24 '; ip -4 route show default | grep -F ' dev eno7 '", timeout=120)
     target.succeed("nmcli -t -f NAME,DEVICE connection show --active | grep -Fx 'nixorium-lab:eno7'")

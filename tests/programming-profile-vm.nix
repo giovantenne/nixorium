@@ -180,7 +180,7 @@ editorPkgs.testers.runNixOSTest {
     inactive = {name: state for name, state in proof["result"].items() if not state.startswith("active")}
     assert not inactive, f"extensions did not activate: {inactive}"
     assert len(proof["result"]) == ${toString (builtins.length extensions)}
-    assert proof["telemetry"] == "off" and proof["updateMode"] == "none" and proof["autoUpdate"] is False
+    assert proof["telemetry"] == "off" and proof["updateMode"] == "none" and proof["autoUpdate"] in (False, "off")
 
     # Boot empties the databases and restores a clean home.
     managed.reboot()

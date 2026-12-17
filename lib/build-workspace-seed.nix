@@ -77,7 +77,20 @@ let
   });
   extensions = map (entry:
     let
-      package = packageTools.resolve entry.package;
+      resolved = packageTools.resolve entry.package;
+      # nixpkgs 26.11 ships cpptools 1.34 without making its new language
+      # server (bin/cpptools-srv2) executable; the extension then tries to
+      # chmod it in the read-only store and fails to activate.
+      package = if entry.id == "ms-vscode.cpptools"
+        && builtins.pathExists "${resolved}/share/vscode/extensions/ms-vscode.cpptools/bin/cpptools-srv2"
+        then resolved.overrideAttrs (old: {
+          postFixup = (old.postFixup or "") + ''
+            srv2=$out/share/vscode/extensions/ms-vscode.cpptools/bin/cpptools-srv2
+            chmod +x $srv2
+            ${pkgs.patchelf}/bin/patchelf --set-interpreter "$(${pkgs.patchelf}/bin/patchelf --print-interpreter $out/share/vscode/extensions/ms-vscode.cpptools/bin/cpptools-srv)" $srv2
+          '';
+        })
+        else resolved;
       info = packageTools.describe entry.package;
     in
     assert entry.package == "vscode-extensions.${entry.id}"

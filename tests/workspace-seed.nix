@@ -24,7 +24,7 @@ let
     cp ${pkgs.writeText "package.json" (builtins.toJSON { publisher = "redhat"; name = "java"; version = "1.0.0"; })} \
       "$out/share/vscode/extensions/redhat.java/package.json"
   '';
-  jdk = pkgs.runCommand "workspace-jdk-fixture" { version = "21.0.1"; } "mkdir -p $out/lib/openjdk";
+  jdk = pkgs.runCommand "workspace-jdk-fixture" { version = "25.0.1"; } "mkdir -p $out/lib/openjdk";
   extension = if usePinnedExtension then pkgs.vscode-extensions.ritwickdey.liveserver
     else fixtureExtension fixtureManifest;
   # The synthetic editor keeps this artifact check independent of an editor
@@ -32,7 +32,7 @@ let
   seedPackages = pkgs // {
     vscode = pkgs.hello;
     vscode-extensions = { ritwickdey.liveserver = extension; redhat.java = javaExtension; };
-    jdk21 = jdk;
+    jdk25 = jdk;
   };
   resolve = import ../lib/resolve-workspace-profile.nix { inherit lib; pkgs = seedPackages; };
   build = import ../lib/build-workspace-seed.nix { inherit lib; pkgs = seedPackages; };
@@ -48,12 +48,12 @@ let
       ];
       extensions = [
         { id = extensionID; package = "vscode-extensions.${extensionID}"; }
-        { id = "redhat.java"; package = "vscode-extensions.redhat.java"; requiredPackages = [ "jdk21" ]; }
+        { id = "redhat.java"; package = "vscode-extensions.redhat.java"; requiredPackages = [ "jdk25" ]; }
       ];
     };
     controllerName = "pc99";
     clientNames = [];
-    hostPackages.pc99 = [ "vscode" "gnome-shell" "gnome-text-editor" "chromium" "gnomeExtensions.dash-to-dock" "jdk21" ];
+    hostPackages.pc99 = [ "vscode" "gnome-shell" "gnome-text-editor" "chromium" "gnomeExtensions.dash-to-dock" "jdk25" ];
   };
   resolved = prepare {
     desktop = {
@@ -183,7 +183,7 @@ pkgs.runCommand "nixorium-workspace-seed${lib.optionalString usePinnedExtension 
   # The Java extension runs on the lab's JDK, whichever JRE a Marketplace copy
   # bundles; a profile without it receives neither key.
   jq -e '."java.jdt.ls.java.home" == "${jdk}/lib/openjdk"
-    and ."java.configuration.runtimes" == [{"name": "JavaSE-21", "path": "${jdk}/lib/openjdk", "default": true}]
+    and ."java.configuration.runtimes" == [{"name": "JavaSE-25", "path": "${jdk}/lib/openjdk", "default": true}]
     and ."extensions.autoUpdate" == false' ${javaSeed}/home/.config/Code/User/settings.json
   jq -e '."java.jdt.ls.java.home" == "/opt/reviewed-jdk"
     and ."java.configuration.runtimes"[0].path == "${jdk}/lib/openjdk"' \
