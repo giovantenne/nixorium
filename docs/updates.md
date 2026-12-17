@@ -59,6 +59,10 @@ Open Maintenance:
    accept unverified channel compatibility. Enter validates the proposal.
    A future channel name is only a requested target, not proof it exists or
    is supported. Resolution/evaluation/build failures still block.
+   Update Nixorium first: each Nixorium release accepts only the NixOS
+   releases it was tested on (3.17.0: nixos-26.05 and nixos-26.11) and
+   refuses any other target. Nixorium 3.16.2 and older do not work on
+   nixos-26.11.
 4. Review the summary: the release change, the applications whose version
    changes and the changes the new release makes to your own files (see
    [Changes to your own files](#changes-to-your-own-files)). **F4 Details**

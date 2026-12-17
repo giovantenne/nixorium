@@ -18,6 +18,11 @@ The project follows [Semantic Versioning](https://semver.org/).
   is left for the administrator.
 - Installing a computer over USB accepts the NixOS 26.11 installer as well as
   26.05.
+- Changing the NixOS release in Update system and packages accepts only the
+  releases this Nixorium was tested on (nixos-26.05 and nixos-26.11). Any
+  other release is refused with a message to update Nixorium first. Update
+  Nixorium to 3.17.0 before moving a laboratory to nixos-26.11: 3.16.2 and
+  older do not work on it.
 
 ### Fixed
 

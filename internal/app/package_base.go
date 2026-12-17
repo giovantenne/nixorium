@@ -6,12 +6,18 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/giovantenne/nixorium/internal/domain"
 )
 
 var packageBaseChannelPattern = regexp.MustCompile(`^nixos-[0-9]{2}\.(05|11)$`)
+
+// testedPackageBaseChannels are the NixOS releases this Nixorium release was
+// validated on. A move to any other release needs a newer Nixorium first.
+var testedPackageBaseChannels = []string{"nixos-26.05", "nixos-26.11"}
 
 // NewPackageBaseManager reuses the reviewed storage boundary with a source that
 // owns only the deployment's direct nixpkgs input. Plan's first policy boolean
@@ -51,6 +57,9 @@ func (m *UpdateManager) planPackageBase(ctx context.Context, repository, target 
 	}
 	if !packageBaseChannelPattern.MatchString(target) {
 		return updatePlanIssue(r, "target", "select a stable NixOS channel such as nixos-26.11")
+	}
+	if target != snapshot.CurrentRef && !slices.Contains(testedPackageBaseChannels, target) {
+		return updatePlanIssue(r, "target", fmt.Sprintf("this Nixorium release was tested only on %s; update Nixorium first, then change NixOS to %s", strings.Join(testedPackageBaseChannels, " and "), target))
 	}
 	if target != snapshot.CurrentRef && !allowUnverified {
 		return updatePlanIssue(r, "policy", "changing the NixOS channel requires --allow-unverified; builds do not certify runtime or hardware compatibility")

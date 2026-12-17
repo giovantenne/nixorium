@@ -24,6 +24,7 @@ func TestPackageBaseChannelPolicy(t *testing.T) {
 		{"", false, true}, {"current", false, true}, {"nixos-26.05", false, true},
 		{"nixos-26.11", false, false}, {"nixos-26.11", true, true},
 		{"nixos-25.11", true, false}, {"nixos-26.06", true, false}, {"master", true, false},
+		{"nixos-27.05", true, false},
 	} {
 		t.Run(test.target, func(t *testing.T) {
 			source := baseSourceFixture()
