@@ -872,7 +872,7 @@ func loginBarrier(config Config, uid int) error {
 			continue
 		}
 		data, err := os.ReadFile("/proc/" + entry.Name() + "/status")
-		if errors.Is(err, os.ErrNotExist) {
+		if errors.Is(err, os.ErrNotExist) || errors.Is(err, unix.ESRCH) {
 			continue
 		}
 		if err != nil {
