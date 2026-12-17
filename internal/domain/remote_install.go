@@ -502,8 +502,8 @@ func ValidateRemoteMachineFacts(facts RemoteMachineFacts) error {
 	if facts.SchemaVersion != RemoteInstallSchemaVersion {
 		return fmt.Errorf("unsupported remote machine facts schema %d", facts.SchemaVersion)
 	}
-	if facts.VariantID != "installer" || !strings.HasPrefix(facts.VersionID, "26.05") || facts.Architecture != "x86_64" || !facts.UEFI || !facts.SudoReady {
-		return errors.New("target is not the supported NixOS 26.05 x86_64 UEFI installer")
+	if facts.VariantID != "installer" || !SupportedInstallerVersion(facts.VersionID) || facts.Architecture != "x86_64" || !facts.UEFI || !facts.SudoReady {
+		return errors.New("target is not a supported NixOS 26.11 or 26.05 x86_64 UEFI installer")
 	}
 	if !remoteBootIDPattern.MatchString(facts.BootID) {
 		return errors.New("remote machine boot ID is invalid")
@@ -787,4 +787,11 @@ func validateRemoteDiskIdentity(disk RemoteDisk) error {
 
 func ValidRemoteFingerprint(value string) bool {
 	return remoteFingerprintPattern.MatchString(value)
+}
+
+// SupportedInstallerVersion reports whether a NixOS installer release can
+// receive a client installation: the current release, and the previous one
+// so that USB sticks prepared before a NixOS upgrade keep working.
+func SupportedInstallerVersion(versionID string) bool {
+	return strings.HasPrefix(versionID, "26.11") || strings.HasPrefix(versionID, "26.05")
 }

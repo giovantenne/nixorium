@@ -10,7 +10,7 @@ Repository paths below are relative to the upstream root.
 .github/workflows/release.yml # Metadata check; full validation gates GitHub Release publication
 install.sh                  # Public entrypoint for controller bootstrap
 flake.nix                  # Public Flake API plus backward-compatible example deployment
-flake.lock                 # Pinned inputs (nixpkgs nixos-26.05, Disko)
+flake.lock                 # Pinned inputs (nixpkgs nixos-26.11, Disko)
 VERSION                    # Canonical Semantic Version
 CHANGELOG.md               # Curated release notes
 LICENSE                    # MIT license

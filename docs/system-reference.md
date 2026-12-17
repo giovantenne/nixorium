@@ -331,7 +331,7 @@ clock.
 
 ## USB/SSH client installation boundary
 
-The supported remote-install environment is the official NixOS 26.05 Minimal
+The supported remote-install environment is the official NixOS 26.11 Minimal
 or Graphical (GNOME) ISO for `x86_64-linux`, booted with UEFI and Ethernet or
 Wi-Fi connectivity. Prefer Minimal on computers with 4 GB of RAM or less.
 The controller must be a configured laboratory controller with a healthy signed Harmonia

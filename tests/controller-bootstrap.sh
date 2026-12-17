@@ -427,7 +427,7 @@ if grep -F "6NCHdD59X431o0gWypbMrAURkbJ16ZPMQX27P3FJrRo=" "$INSTALLER_LOG"; then
 fi
 grep -Fx '  inputs.nixorium.url = "github:giovantenne/nixorium/master";' \
   "${TARGET_ROOT}/home/admin/nixorium-deployment/flake.nix" >/dev/null
-grep -Fx '  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";' \
+grep -Fx '  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";' \
   "${TARGET_ROOT}/home/admin/nixorium-deployment/flake.nix" >/dev/null
 grep -Fx '  inputs.nixorium.inputs.nixpkgs.follows = "nixpkgs";' \
   "${TARGET_ROOT}/home/admin/nixorium-deployment/flake.nix" >/dev/null

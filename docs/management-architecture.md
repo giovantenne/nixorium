@@ -907,7 +907,7 @@ secret in the public netboot closure.
 ## Reviewed USB/SSH installation
 
 The USB path is a controller-orchestrated installation for one configured host,
-not a second deployment transport. The client boots the official NixOS 26.05
+not a second deployment transport. The client boots the official NixOS 26.11 or 26.05
 Minimal or Graphical ISO for `x86_64-linux` in UEFI mode with Ethernet or Wi-Fi connectivity.
 The operator reads its canonical IPv4 address from the physical console and sets a temporary
 live password. The controller performs a credential-free SSH host-key exchange,

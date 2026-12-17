@@ -297,7 +297,7 @@ that release's notes, so a release is not finished until the site follows it.
 - Clients substitute only from the controller's Harmonia cache: `modules/cache.nix`
   replaces the NixOS `cache.nixos.org` default on clients (override priority 90),
   so updates never contact the Internet. The controller keeps the public cache.
-- USB/SSH installation supports the official NixOS 26.05 Minimal or Graphical (GNOME) ISO on
+- USB/SSH installation supports the official NixOS 26.11 or 26.05 Minimal or Graphical (GNOME) ISO on
   `x86_64-linux`, UEFI, and reachable Ethernet or Wi-Fi networking (prefer
   Minimal on computers with 4 GB of RAM or less: the live system keeps the
   installer files in memory). Bind the

@@ -1,7 +1,7 @@
 {
   description = "Private Nixorium deployment";
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   inputs.nixorium.url = "github:giovantenne/nixorium/v3.16.1";
   inputs.nixorium.inputs.nixpkgs.follows = "nixpkgs";
 

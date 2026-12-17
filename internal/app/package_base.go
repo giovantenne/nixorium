@@ -50,7 +50,7 @@ func (m *UpdateManager) planPackageBase(ctx context.Context, repository, target 
 		r.Target = target
 	}
 	if !packageBaseChannelPattern.MatchString(target) {
-		return updatePlanIssue(r, "target", "select a stable NixOS channel such as nixos-26.05")
+		return updatePlanIssue(r, "target", "select a stable NixOS channel such as nixos-26.11")
 	}
 	if target != snapshot.CurrentRef && !allowUnverified {
 		return updatePlanIssue(r, "policy", "changing the NixOS channel requires --allow-unverified; builds do not certify runtime or hardware compatibility")

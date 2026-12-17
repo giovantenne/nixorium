@@ -37,7 +37,7 @@ evidence.
   storage for the two growing virtual disks, ISO, and build contents. These
   are recipe allocations, not measured product minimums. Large software
   closures may need more.
-- Download the official **NixOS 26.05 Minimal ISO, x86_64**, from
+- Download the official **NixOS 26.11 Minimal ISO, x86_64**, from
   [NixOS downloads](https://nixos.org/download/#nixos-iso). Verify its published
   SHA-256 and record the exact filename and digest. This evaluation records the
   Minimal text console. The controller command also runs from a terminal in
@@ -242,7 +242,7 @@ Run this as a separate destructive scenario from a fresh blank client disk.
 Either create `nixorium-eval-usb-client` with the same client settings, or
 restore a snapshot taken before step 5 and verify the 40 GiB disk is blank.
 Never attach the already installed disk merely to compare methods. Attach the
-same verified official NixOS 26.05 Minimal ISO to the optical drive, keep EFI
+same verified official NixOS 26.11 Minimal ISO to the optical drive, keep EFI
 enabled, and boot it. PXE must be stopped; adapter 1 remains the wired Internal
 Network and the client still has no Internet route.
 

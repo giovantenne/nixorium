@@ -225,7 +225,7 @@ either side until its provenance is understood.
 
 ## A USB/SSH live client cannot be verified
 
-Use the official NixOS 26.05 ISO for `x86_64-linux`, either Minimal or
+Use the official NixOS 26.11 ISO (26.05 also works) for `x86_64-linux`, either Minimal or
 Graphical (GNOME), booted in
 UEFI mode, preferably on the laboratory cable (Wi-Fi, connected with `nmtui`
 in the live environment, serves only the installation itself). Keep its

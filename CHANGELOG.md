@@ -6,6 +6,25 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- New laboratories start on NixOS 26.11. An existing laboratory keeps its
+  NixOS release until the administrator changes it in Update system and
+  packages (press m, then type nixos-26.11). Nixorium works on both 26.05 and
+  26.11.
+- Java 21 becomes Java 25, which the Java extension of Visual Studio Code now
+  requires. Update Nixorium makes the change in existing laboratories
+  (migration 2026-12-java-25); a laboratory that names both versions by hand
+  is left for the administrator.
+- Installing a computer over USB accepts the NixOS 26.11 installer as well as
+  26.05.
+
+### Fixed
+
+- On NixOS 26.11: the classroom view extension is enabled on GNOME 51, the
+  C/C++ extension of Visual Studio Code starts again, and student computers
+  no longer fail to build because of the Avahi host name.
+
 ## [3.16.1] - 2026-12-10
 
 ### Fixed

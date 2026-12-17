@@ -494,8 +494,8 @@ func probeSupportedLiveInstaller(ctx context.Context, client *ssh.Client) (domai
 		outputs[index] = output
 	}
 	release, err := parseOSRelease(outputs[0])
-	if err != nil || release["VARIANT_ID"] != "installer" || !strings.HasPrefix(release["VERSION_ID"], "26.05") || strings.TrimSpace(string(outputs[1])) != "x86_64" {
-		return domain.RemoteMachineFacts{}, errors.New("target is not the supported NixOS 26.05 x86_64 installer")
+	if err != nil || release["VARIANT_ID"] != "installer" || !domain.SupportedInstallerVersion(release["VERSION_ID"]) || strings.TrimSpace(string(outputs[1])) != "x86_64" {
+		return domain.RemoteMachineFacts{}, errors.New("target is not a supported NixOS 26.11 or 26.05 x86_64 installer")
 	}
 	bootID := strings.TrimSpace(string(outputs[3]))
 	interfaces, err := parseLiveInterfaces(outputs[5])
@@ -541,11 +541,11 @@ func runSSHCommandOutputContext(ctx context.Context, client *ssh.Client, command
 	case err = <-result:
 	case <-ctx.Done():
 		_ = client.Close()
-		<-result
+		_ = <-result
 		return nil, ctx.Err()
 	case <-timer.C:
 		_ = client.Close()
-		<-result
+		_ = <-result
 		return nil, errors.New("remote command timed out")
 	}
 	if output.truncated {
