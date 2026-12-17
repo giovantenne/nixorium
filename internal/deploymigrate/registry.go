@@ -1,5 +1,7 @@
 package deploymigrate
 
+import "strings"
+
 // Registry is the list of migrations of this release, in the order they
 // run. Append new migrations at the end; never remove a released one or change
 // what it writes (widening the forms it recognises is allowed).
@@ -144,6 +146,39 @@ var Registry = []Migration{
 		Description: "The administrator guide (README.md) becomes a short index, with separate guides for the classroom, installation, software and maintenance beside it.",
 		Apply:       administratorGuides,
 	},
+	{
+		ID:          "2026-12-java-25",
+		Description: "Java 21 becomes Java 25, which the Java extension of Visual Studio Code now requires, wherever the laboratory names it.",
+		Apply:       javaTwentyFive,
+	},
+}
+
+// javaTwentyFive renames the package jdk21 to jdk25 wherever a deployment
+// names it as a quoted package name: the software declaration, the editor
+// catalog and the software presets. Files that do not name jdk21 are left
+// alone; a file that names both is left for the administrator.
+func javaTwentyFive(tree Tree) Outcome {
+	var changed []string
+	for _, file := range []string{SoftwareFile, "workspace-catalog.nix", "software-presets.json"} {
+		content, mode, found, err := tree.Read(file)
+		if err != nil {
+			return Outcome{State: Manual, Detail: file + " cannot be read"}
+		}
+		if !found || !strings.Contains(string(content), `"jdk21"`) {
+			continue
+		}
+		if strings.Contains(string(content), `"jdk25"`) {
+			return Outcome{State: Manual, Detail: file + " names both jdk21 and jdk25: keep one"}
+		}
+		if err := tree.Write(file, []byte(strings.ReplaceAll(string(content), `"jdk21"`, `"jdk25"`)), mode); err != nil {
+			return Outcome{State: Manual, Detail: file + " cannot be written"}
+		}
+		changed = append(changed, file)
+	}
+	if len(changed) == 0 {
+		return Outcome{State: Done}
+	}
+	return Outcome{State: Applied, Files: changed}
 }
 
 // screensaverInCore reports whether the deployment no longer carries the lab
