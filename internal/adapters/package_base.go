@@ -201,3 +201,13 @@ func (p PackageBase) PrepareUpdateWithProgress(ctx context.Context, repo, target
 	proposal.PackageBase = &domain.PackageBaseChange{Source: "github:NixOS/nixpkgs", CurrentChannel: s.CurrentRef, CurrentRevision: s.CurrentRev, TargetChannel: target, TargetRevision: candidate.CurrentRev, Validation: "build-verified; runtime and hardware unverified"}
 	return proposal, nil
 }
+
+// NixOSChannel reports the stable NixOS release the deployment follows, when
+// it uses the managed form github:NixOS/nixpkgs/nixos-YY.MM.
+func (Local) NixOSChannel(repository string) (string, bool) {
+	s, err := (PackageBase{}).InspectUpdateInput(repository)
+	if err != nil || s.CurrentRef == "" {
+		return "", false
+	}
+	return s.CurrentRef, true
+}

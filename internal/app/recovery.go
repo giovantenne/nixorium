@@ -51,6 +51,11 @@ func (inspector *RecoveryInspector) updateRunning(pending domain.PendingDeployme
 		recorder.ProcessRunning(pending.ControllerPID, pending.ControllerPIDStart)
 }
 
+// nixosChannelSource reports the NixOS release the deployment follows.
+type nixosChannelSource interface {
+	NixOSChannel(string) (string, bool)
+}
+
 type backupDueSource interface {
 	BackupDue(string) (string, bool)
 }
@@ -148,6 +153,11 @@ func (inspector *RecoveryInspector) Observe(ctx context.Context, repository stri
 				code = "BACKUP-NONE"
 			}
 			add(domain.RecoveryBackupDue, code, reason, "", nil, nil)
+		}
+	}
+	if channels, ok := inspector.source.(nixosChannelSource); ok {
+		if channel, known := channels.NixOSChannel(root); known && channel < domain.RecommendedNixOSChannel {
+			add(domain.RecoveryNixOSOutdated, "NIXOS-OUTDATED", fmt.Sprintf("It follows %s; move to %s with Update system and packages (press m), outside lesson time: the first update downloads most of the system again.", channel, domain.RecommendedNixOSChannel), "", nil, nil)
 		}
 	}
 	if queued, ok := inspector.source.(deferredUpdatesSource); ok {

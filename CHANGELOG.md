@@ -23,6 +23,9 @@ The project follows [Semantic Versioning](https://semver.org/).
   other release is refused with a message to update Nixorium first. Update
   Nixorium to 3.17.0 before moving a laboratory to nixos-26.11: 3.16.2 and
   older do not work on it.
+- The Overview shows a yellow notice, "The laboratory runs an older NixOS
+  release", while a laboratory follows a NixOS release older than nixos-26.11.
+  It blocks nothing; its number opens Update system and packages.
 
 ### Fixed
 

@@ -61,6 +61,13 @@ type BackupRecord struct {
 // RecoveryBackupDue is reported while no recent backup exists.
 const RecoveryBackupDue = "backup-due"
 
+// RecoveryNixOSOutdated is reported while the laboratory follows a NixOS
+// release older than the one this Nixorium release recommends.
+const RecoveryNixOSOutdated = "nixos-outdated"
+
+// RecommendedNixOSChannel is the NixOS release new laboratories start on.
+const RecommendedNixOSChannel = "nixos-26.11"
+
 // BackupNeverMadeReason is the backup reminder of a laboratory that has never
 // been backed up, reported under its own next step (BACKUP-NONE).
 const BackupNeverMadeReason = "No backup is recorded. Backup is optional: Maintenance → Back up lab saves an encrypted file (for example on a USB drive) or pushes to a private Git repository."

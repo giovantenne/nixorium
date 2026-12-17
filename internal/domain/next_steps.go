@@ -155,6 +155,13 @@ var nextSteps = map[string]NextStep{
 		Action: "Back up the lab",
 		TUI:    "Maintenance → Back up lab", Command: "nixorium backup plan --remote git@github.com:OWNER/REPOSITORY.git --branch main", Screen: RecoveryBackupDue,
 	},
+	"NIXOS-OUTDATED": {
+		Code:   "NIXOS-OUTDATED",
+		Title:  "The laboratory runs an older NixOS release",
+		Why:    "An older NixOS release stops receiving security updates soon after a new one is published.",
+		Action: "Move to the newer NixOS release when the laboratory is free",
+		TUI:    "Maintenance → Update system and packages (m)", Screen: RecoveryNixOSOutdated,
+	},
 	"NETWORK-LOCKED": {
 		Code:   "NETWORK-LOCKED",
 		Title:  "The laboratory network cannot be changed while computers are configured",
