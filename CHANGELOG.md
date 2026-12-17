@@ -6,6 +6,15 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.16.2] - 2026-12-17
+
+### Fixed
+
+- A student computer could stop before the login screen with "Failed to start
+  Restore the configured student workspace before login" when a program ended
+  at the moment the restore checked the running programs ("no such process").
+  The restore now skips a program that has just ended.
+
 ## [3.16.1] - 2026-12-10
 
 ### Fixed
