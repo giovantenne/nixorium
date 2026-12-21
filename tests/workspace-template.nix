@@ -89,6 +89,10 @@ assert builtins.elem "ms-python.vscode-pylance" programmingExtensions;
 assert builtins.elem "mysql-workbench.desktop" programming.effective.desktop.favorites;
 assert builtins.all (package: builtins.elem package programming.requiredPackages)
   [ "gcc" "gdb" "jdk25" "maven" "php" "python3" "vscode" "mysql-workbench" ];
+# The seed derivation must evaluate without reading any built output: update
+# reviews and CI evaluate with import-from-derivation disabled.
+assert builtins.isString
+  (import ../lib/build-workspace-seed.nix { inherit lib pkgs; } programming).drvPath;
 # The Java extension runs on the lab's JDK; a profile without it is untouched.
 assert programmingSettings."java.jdt.ls.java.home" == pkgs.jdk25.home;
 assert programmingSettings."java.configuration.runtimes"

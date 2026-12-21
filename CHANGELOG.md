@@ -6,6 +6,15 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Update Nixorium to 3.17.0 failed in laboratories whose student workspace
+  includes the C/C++ extension of Visual Studio Code, with "workspace update
+  review failed". The 3.17.0 fix for that extension read the built package
+  while the review evaluates without building anything; it now decides from
+  the extension's version. Laboratories on 3.16.x update directly to this
+  release.
+
 ## [3.17.0] - 2026-12-17
 
 ### Changed

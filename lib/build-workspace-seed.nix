@@ -80,14 +80,18 @@ let
       resolved = packageTools.resolve entry.package;
       # nixpkgs 26.11 ships cpptools 1.34 without making its new language
       # server (bin/cpptools-srv2) executable; the extension then tries to
-      # chmod it in the read-only store and fails to activate.
+      # chmod it in the read-only store and fails to activate. Decide from
+      # the version, never from the built output: update reviews and CI
+      # evaluate without import-from-derivation.
       package = if entry.id == "ms-vscode.cpptools"
-        && builtins.pathExists "${resolved}/share/vscode/extensions/ms-vscode.cpptools/bin/cpptools-srv2"
+        && lib.versionAtLeast (resolved.version or "0") "1.34"
         then resolved.overrideAttrs (old: {
           postFixup = (old.postFixup or "") + ''
-            srv2=$out/share/vscode/extensions/ms-vscode.cpptools/bin/cpptools-srv2
-            chmod +x $srv2
-            ${pkgs.patchelf}/bin/patchelf --set-interpreter "$(${pkgs.patchelf}/bin/patchelf --print-interpreter $out/share/vscode/extensions/ms-vscode.cpptools/bin/cpptools-srv)" $srv2
+            dir=$out/share/vscode/extensions/ms-vscode.cpptools/bin
+            if [ -e $dir/cpptools-srv2 ]; then
+              chmod +x $dir/cpptools-srv2
+              ${pkgs.patchelf}/bin/patchelf --set-interpreter "$(${pkgs.patchelf}/bin/patchelf --print-interpreter $dir/cpptools-srv)" $dir/cpptools-srv2
+            fi
           '';
         })
         else resolved;
