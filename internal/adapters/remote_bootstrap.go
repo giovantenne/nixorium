@@ -533,19 +533,23 @@ func runSSHCommandOutputContext(ctx context.Context, client *ssh.Client, command
 	if err := session.Start(command); err != nil {
 		return nil, err
 	}
-	result := make(chan error, 1)
-	go func() { result <- session.Wait() }()
+	// The session error is read only after done closes; on cancellation the
+	// connection is closed and the waiter is awaited without using its error.
+	var waitErr error
+	done := make(chan struct{})
+	go func() { waitErr = session.Wait(); close(done) }()
 	timer := time.NewTimer(remoteProbeTimeout)
 	defer timer.Stop()
 	select {
-	case err = <-result:
+	case <-done:
+		err = waitErr
 	case <-ctx.Done():
 		_ = client.Close()
-		_ = <-result
+		<-done
 		return nil, ctx.Err()
 	case <-timer.C:
 		_ = client.Close()
-		_ = <-result
+		<-done
 		return nil, errors.New("remote command timed out")
 	}
 	if output.truncated {
