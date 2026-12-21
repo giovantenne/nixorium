@@ -6,6 +6,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.17.1] - 2026-12-21
+
 ### Fixed
 
 - Update Nixorium to 3.17.0 failed in laboratories whose student workspace
