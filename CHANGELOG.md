@@ -6,6 +6,17 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Moving to a newer NixOS release could stop at Apply to controller (or at
+  Update computers on a computer with a USB printer) with "controller build or
+  activation failed" and `switch-to-configuration` status 4, although the new
+  system was active. The release change restarts udev, which replays the
+  printer's connection; GNOME's printer helper (`configure-printer@`) finds
+  the printer already set up and exits 1, and that failed unit stopped the
+  update. That exit no longer counts as a failure. A controller stopped this
+  way on 3.18.0 completes with Retry controller.
+
 ## [3.18.0] - 2026-12-22
 
 ### Changed

@@ -108,6 +108,14 @@ in
   services.gnome.gnome-initial-setup.enable = false;
 
   services.printing.enable = true;
+  # GNOME adds system-config-printer, whose udev rule starts
+  # configure-printer@ for every USB printer. A switch that restarts udev
+  # (a NixOS release change) replays the event; the helper then finds the
+  # printer already set up, says "Device already handled" and exits 1, and
+  # switch-to-configuration reports the failed unit (status 4), which stops a
+  # controller apply or a client update. Setting up a printer is a
+  # convenience, not part of the system: its exit status 1 is not a failure.
+  systemd.services."configure-printer@".serviceConfig.SuccessExitStatus = [ 1 ];
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;

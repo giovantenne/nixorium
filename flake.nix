@@ -226,6 +226,7 @@
         session-state-vm = import ./tests/session-state-vm.nix { inherit pkgs; };
         stay-active-vm = import ./tests/stay-active-vm.nix { inherit pkgs; };
         staff-home-writes-vm = import ./tests/staff-home-writes-vm.nix { inherit pkgs; };
+        printer-hotplug-vm = import ./tests/printer-hotplug-vm.nix { inherit pkgs; };
         classroom-view-vm = import ./tests/classroom-view-vm.nix { inherit pkgs; };
         onboarding-vm = import ./tests/onboarding-vm.nix { inherit pkgs; };
         console-keyboard-vm = import ./tests/console-keyboard-vm.nix { inherit pkgs; };

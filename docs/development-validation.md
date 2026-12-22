@@ -442,6 +442,11 @@ inhibitor, and the lab screensaver's own check (taken from
 window that opens fullscreen, as the screensaver does, holds no inhibitor:
 Caffeine's fullscreen rule is off.
 
+`printer-hotplug-vm` starts `configure-printer@` for a USB printer that has
+nothing left to set up, as a printer event replayed during a NixOS release
+change does: the helper exits 1, and the desktop module makes that no failure
+of the unit, so a controller apply or client update is not stopped by it.
+
 `staff-home-writes-vm` runs the root activation steps that write into the
 administrator's and teacher's homes (core users, home-reset and desktop
 modules, and the template's home profile) twice: once on clean homes, where the
