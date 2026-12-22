@@ -60,8 +60,7 @@ func (model dashboardModel) packageBaseView() string {
 			tuiSection(nixosRelease(status.Recommended)+" is available", model.isDark),
 			"This Nixorium release was tested on it. The move downloads and builds",
 			"almost the whole system: start it outside lesson time.",
-			"The review lists the applications that change version before anything is saved.",
-			"", tuiMuted("p updates the packages of "+nixosRelease(status.Channel)+" without moving.", model.isDark))
+			"The review lists the applications that change version before anything is saved.")
 		actions = []tuiAction{{key: "Enter", label: "Move to " + nixosRelease(status.Recommended)}, {key: "p", label: "Update packages only"}, {key: "r", label: "Refresh"}, {key: "Esc", label: "Maintenance"}, {key: "F1", label: "Help"}}
 	} else {
 		lines = append(lines, "Updates can change kernel, desktop, services and applications.",
