@@ -6,6 +6,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-22
+
 ### Changed
 
 - Moving a laboratory to a newer NixOS release takes one key. When the
