@@ -828,8 +828,11 @@ in
         return "su - admin -c " + shlex.quote(base_command + arguments + " --repo /tmp/base-deployment --json")
       status = json.loads(controller.succeed(run_base("status")))
       assert status["channel"] == "nixos-26.05" and status["revision"] == "a" * 40
-      controller.succeed(run_base("plan --target nixos-26.11") + " > /tmp/base-policy.json || test $? = 1")
-      controller.succeed("jq -e '.state == \"blocked\" and any(.issues[]; .field == \"policy\")' /tmp/base-policy.json; test ! -e /tmp/base-update-nix.log")
+      # The tested newer release is offered; one this release was not tested
+      # on is refused before anything is resolved or built.
+      assert status["recommended"] == "nixos-26.11"
+      controller.succeed(run_base("plan --target nixos-27.05") + " > /tmp/base-policy.json || test $? = 1")
+      controller.succeed("jq -e '.state == \"blocked\" and any(.issues[]; .field == \"target\")' /tmp/base-policy.json; test ! -e /tmp/base-update-nix.log")
       plan = json.loads(controller.succeed(run_base("plan")))
       assert plan["state"] == "ready" and plan["kind"] == "package-base"
       assert plan["packageBase"]["targetRevision"] == "b" * 40
