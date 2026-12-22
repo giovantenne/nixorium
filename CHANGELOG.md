@@ -6,6 +6,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.18.1] - 2026-12-22
+
 ### Fixed
 
 - Moving to a newer NixOS release could stop at Apply to controller (or at
