@@ -318,7 +318,7 @@ func (model dashboardModel) dynamicHelp() []string {
 		}
 	case dashboardUpdate, dashboardUpdateReview:
 		if model.updates.packageBase {
-			lines = append(lines, "Enter check current channel   m change channel   r inspect pin", "In the channel form, type nixos-YY.MM and Space to acknowledge unverified compatibility.", "Review/build precedes saving and controller activation. Client distribution is separate.", "Build success does not verify runtime or hardware; check boot and services afterwards.")
+			lines = append(lines, "Enter moves to the newer NixOS release when one is offered, otherwise checks the current channel.", "p updates the packages of the current release without moving   r inspect pin", "Review/build precedes saving and controller activation. Client distribution is separate.", "Build success does not verify runtime or hardware; check boot and services afterwards.")
 		} else {
 			lines = append(lines, "↑/↓ select release   Enter validate   p show prereleases", "Validation prepares the selected version, checks the lab configuration and tests required systems without saving it.", "On the review, Enter saves and activates; Esc cancels.", "After result: n new update; s completes an interrupted save")
 		}
@@ -524,9 +524,6 @@ func (model dashboardModel) textEntry() bool {
 		case remoteInstallConsole, remoteInstallRotateHostKey, remoteInstallPassword, remoteInstallReview, remoteInstallConfirmReboot, remoteInstallConfirmClose, remoteInstallConfirmCancel:
 			return true
 		}
-	}
-	if model.screen == dashboardUpdate && model.updates.packageBase && model.updates.baseEditing {
-		return true
 	}
 	if model.screen == dashboardSetupKeys && model.keys.importing {
 		return true

@@ -20,8 +20,9 @@ var packageBaseChannelPattern = regexp.MustCompile(`^nixos-[0-9]{2}\.(05|11)$`)
 var testedPackageBaseChannels = []string{"nixos-26.05", "nixos-26.11"}
 
 // NewPackageBaseManager reuses the reviewed storage boundary with a source that
-// owns only the deployment's direct nixpkgs input. Plan's first policy boolean
-// means allow-unverified for this manager; framework SemVer policy is separate.
+// owns only the deployment's direct nixpkgs input. Plan's policy booleans have
+// no meaning for this manager: a channel change is limited to the tested
+// releases instead of an acknowledgement.
 func NewPackageBaseManager(source UpdateSource) *UpdateManager {
 	return &UpdateManager{source: source, packageBase: true}
 }
@@ -34,11 +35,22 @@ func (m *UpdateManager) PackageBaseStatus(repository string) domain.PackageBaseS
 		return r
 	}
 	r.Source, r.Channel, r.Revision = "github:"+s.SourcePrefix, s.CurrentRef, s.CurrentRev
+	r.Recommended = recommendedPackageBaseChannel(r.Channel)
 	return r
 }
 
-func (m *UpdateManager) planPackageBase(ctx context.Context, repository, target string, allowUnverified bool, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
-	r := domain.UpdatePlanReport{SchemaVersion: domain.SchemaVersion, Operation: "package-base-plan", Kind: "package-base", AllowUnverified: allowUnverified,
+// recommendedPackageBaseChannel returns the release a laboratory on channel
+// should move to: the recommended one, when it is newer and was tested.
+func recommendedPackageBaseChannel(channel string) string {
+	recommended := domain.RecommendedNixOSChannel
+	if !packageBaseChannelPattern.MatchString(channel) || channel >= recommended || !slices.Contains(testedPackageBaseChannels, recommended) {
+		return ""
+	}
+	return recommended
+}
+
+func (m *UpdateManager) planPackageBase(ctx context.Context, repository, target string, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
+	r := domain.UpdatePlanReport{SchemaVersion: domain.SchemaVersion, Operation: "package-base-plan", Kind: "package-base",
 		GeneratedAt: time.Now().UTC(), State: "blocked", Target: target, Checks: []domain.UpdateCheck{}, Issues: []domain.ValidationIssue{}}
 	root, err := filepath.Abs(repository)
 	if err != nil {
@@ -60,9 +72,6 @@ func (m *UpdateManager) planPackageBase(ctx context.Context, repository, target 
 	}
 	if target != snapshot.CurrentRef && !slices.Contains(testedPackageBaseChannels, target) {
 		return updatePlanIssue(r, "target", fmt.Sprintf("this Nixorium release was tested only on %s; update Nixorium first, then change NixOS to %s", strings.Join(testedPackageBaseChannels, " and "), target))
-	}
-	if target != snapshot.CurrentRef && !allowUnverified {
-		return updatePlanIssue(r, "policy", "changing the NixOS channel requires --allow-unverified; builds do not certify runtime or hardware compatibility")
 	}
 	if target < snapshot.CurrentRef {
 		return updatePlanIssue(r, "target", "channel downgrades are not supported; restore the previous reviewed configuration for recovery")

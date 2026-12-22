@@ -45,7 +45,7 @@ func renderWorkspaceDemo(revision string, width, height int) DemoScenario {
 	actions.LoadPackageBase = func(ctx context.Context) domain.PackageBaseStatus {
 		return domain.PackageBaseStatus{Channel: "nixos-26.05", Revision: revision}
 	}
-	actions.PlanPackageBase = func(ctx context.Context, _ string, _ bool, _ func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
+	actions.PlanPackageBase = func(ctx context.Context, _ string, _ func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
 		return demoWorkspaceUpdatePlan()
 	}
 	actions.SavePackageBase = func(domain.UpdatePlanReport) domain.UpdateApplyReport {

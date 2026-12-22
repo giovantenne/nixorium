@@ -21,8 +21,8 @@ func wireUpdatesActions(actions *presentation.DashboardActions, deps dashboardDe
 	ctx := deps.ctx
 	repository := deps.repository
 	actions.LoadPackageBase = func(ctx context.Context) domain.PackageBaseStatus { return baseManager.PackageBaseStatus(repository) }
-	actions.PlanPackageBase = func(ctx context.Context, target string, allowUnverified bool, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
-		return baseManager.PlanWithProgress(ctx, repository, target, allowUnverified, false, progress)
+	actions.PlanPackageBase = func(ctx context.Context, target string, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
+		return baseManager.PlanWithProgress(ctx, repository, target, false, false, progress)
 	}
 	actions.SavePackageBase = func(plan domain.UpdatePlanReport) domain.UpdateApplyReport {
 		report := baseSaveManager.Save(ctx, plan)

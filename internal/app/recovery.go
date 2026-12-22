@@ -157,7 +157,7 @@ func (inspector *RecoveryInspector) Observe(ctx context.Context, repository stri
 	}
 	if channels, ok := inspector.source.(nixosChannelSource); ok {
 		if channel, known := channels.NixOSChannel(root); known && channel < domain.RecommendedNixOSChannel {
-			add(domain.RecoveryNixOSOutdated, "NIXOS-OUTDATED", fmt.Sprintf("It follows %s; move to %s with Update system and packages (press m), outside lesson time: the first update downloads most of the system again.", channel, domain.RecommendedNixOSChannel), "", nil, nil)
+			add(domain.RecoveryNixOSOutdated, "NIXOS-OUTDATED", fmt.Sprintf("It follows %s; open Update system and packages and press Enter to move to %s, outside lesson time: the move downloads most of the system again.", channel, domain.RecommendedNixOSChannel), "", nil, nil)
 		}
 	}
 	if queued, ok := inspector.source.(deferredUpdatesSource); ok {

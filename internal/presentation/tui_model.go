@@ -163,23 +163,20 @@ type settingsModel struct {
 // updateModel owns both upstream and package-base update state because both
 // paths share the same reviewed plan, save result and controller follow-up.
 type updateModel struct {
-	check           domain.UpdateCheckReport
-	packageBase     bool
-	baseStatus      domain.PackageBaseStatus
-	baseEditing     bool
-	baseTarget      string
-	allowUnverified bool
-	cursor          int
-	target          string
-	prerelease      bool
-	plan            domain.UpdatePlanReport
-	result          domain.UpdateApplyReport
-	scroll          int
-	planning        bool
-	planProgress    domain.UpdatePlanProgress
-	planStarted     time.Time
-	planEvents      <-chan tea.Msg
-	applying        bool
+	check        domain.UpdateCheckReport
+	packageBase  bool
+	baseStatus   domain.PackageBaseStatus
+	cursor       int
+	target       string
+	prerelease   bool
+	plan         domain.UpdatePlanReport
+	result       domain.UpdateApplyReport
+	scroll       int
+	planning     bool
+	planProgress domain.UpdatePlanProgress
+	planStarted  time.Time
+	planEvents   <-chan tea.Msg
+	applying     bool
 }
 
 // maintenanceModel owns the read-only service/log/repository views and the

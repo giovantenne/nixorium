@@ -138,12 +138,15 @@ type PackageBaseChange struct {
 }
 
 type PackageBaseStatus struct {
-	Operation  string            `json:"operation"`
-	Repository string            `json:"repository"`
-	Source     string            `json:"source"`
-	Channel    string            `json:"channel"`
-	Revision   string            `json:"revision"`
-	Issues     []ValidationIssue `json:"issues"`
+	Operation  string `json:"operation"`
+	Repository string `json:"repository"`
+	Source     string `json:"source"`
+	Channel    string `json:"channel"`
+	Revision   string `json:"revision"`
+	// Recommended is the newer NixOS release this Nixorium release was tested
+	// on, when the laboratory follows an older one; empty otherwise.
+	Recommended string            `json:"recommended,omitempty"`
+	Issues      []ValidationIssue `json:"issues"`
 }
 
 type UpdateCheck struct {
@@ -171,10 +174,9 @@ type UpdatePlanProgress struct {
 }
 
 type UpdatePlanReport struct {
-	Kind            string                 `json:"kind,omitempty"`
-	AllowUnverified bool                   `json:"allowUnverified,omitempty"`
-	PackageBase     *PackageBaseChange     `json:"packageBase,omitempty"`
-	Workspace       *WorkspaceUpdateImpact `json:"workspace,omitempty"`
+	Kind        string                 `json:"kind,omitempty"`
+	PackageBase *PackageBaseChange     `json:"packageBase,omitempty"`
+	Workspace   *WorkspaceUpdateImpact `json:"workspace,omitempty"`
 	// Migrations are the target release's changes to deployment files
 	// (ADR 0034), shown in the review and saved with the update.
 	Migrations     []DeploymentMigrationResult `json:"migrations,omitempty"`

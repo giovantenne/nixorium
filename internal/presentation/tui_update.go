@@ -169,9 +169,6 @@ func (model dashboardModel) updateKeyState(message tea.Msg) (tea.Model, tea.Cmd)
 	if model.screen == dashboardSupport && key.String() != "ctrl+c" && key.String() != "q" {
 		return model.updateSupportKey(key)
 	}
-	if model.updates.packageBase && model.updates.baseEditing && model.screen == dashboardUpdate && model.busy == "" && key.String() != "ctrl+c" {
-		return model.updatePackageBaseKey(key)
-	}
 	if model.screen == dashboardHosts && model.computers.hostSearching {
 		switch key.String() {
 		case "esc":

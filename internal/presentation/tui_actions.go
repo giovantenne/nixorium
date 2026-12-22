@@ -119,7 +119,7 @@ type DashboardActions struct {
 	PlanUpdateWithProgress  func(context.Context, string, bool, bool, func(domain.UpdatePlanProgress)) domain.UpdatePlanReport
 	SaveUpdate              func(domain.UpdatePlanReport) domain.UpdateApplyReport
 	LoadPackageBase         func(context.Context) domain.PackageBaseStatus
-	PlanPackageBase         func(context.Context, string, bool, func(domain.UpdatePlanProgress)) domain.UpdatePlanReport
+	PlanPackageBase         func(context.Context, string, func(domain.UpdatePlanProgress)) domain.UpdatePlanReport
 	SavePackageBase         func(domain.UpdatePlanReport) domain.UpdateApplyReport
 	SettingsRepairIssues    func() []domain.ValidationIssue
 	LoadSettings            func(context.Context) (domain.LabSettingsFile, error)

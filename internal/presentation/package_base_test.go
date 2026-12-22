@@ -19,10 +19,11 @@ func TestPackageBaseRenderGallery(t *testing.T) {
 				model := dashboardModel{screen: dashboardUpdate, updates: updateModel{packageBase: true, baseStatus: domain.PackageBaseStatus{Channel: "nixos-26.05", Revision: strings.Repeat("a", 40)}}, width: size[0], height: size[1], isDark: dark}
 				required := []string{"Update system and packages", "Esc", "Help"}
 				switch state {
+				case "pin":
+					required = append(required, "Check and build")
 				case "migration":
-					model.updates.baseEditing = true
-					model.updates.baseTarget = "nixos-26.11"
-					required = append(required, "unverified", "Space")
+					model.updates.baseStatus.Recommended = "nixos-26.11"
+					required = append(required, "NixOS 26.11 is available", "outside lesson time", "Move to NixOS 26.11", "Update packages only")
 				case "review":
 					model.screen = dashboardUpdateReview
 					model.updates.plan = domain.UpdatePlanReport{State: "ready", Kind: "package-base", CurrentRef: "nixos-26.05", Target: "nixos-26.11", Diff: domain.GitDiff{Content: strings.Repeat("+ reviewed change\n", 40)}}
@@ -37,6 +38,10 @@ func TestPackageBaseRenderGallery(t *testing.T) {
 				view := model.View().Content
 				if lipgloss.Width(view) > size[0] || lipgloss.Height(view) > size[1] {
 					t.Fatalf("%s overflow %dx%d: %s", state, size[0], size[1], view)
+				}
+				// The channel is never typed: the release to move to is offered.
+				if strings.Contains(view, "Change channel") || strings.Contains(view, "Accept unverified") {
+					t.Fatalf("%s still offers the typed channel form:\n%s", state, view)
 				}
 				for _, profile := range []colorprofile.Profile{colorprofile.ASCII, colorprofile.ANSI, colorprofile.ANSI256} {
 					var output bytes.Buffer
@@ -60,12 +65,12 @@ func TestSystemUpdateJourneyRequiresReviewAndUsesSeparateSave(t *testing.T) {
 	model := dashboardModel{screen: dashboardAdministration, width: 80, height: 24,
 		actions: DashboardActions{
 			LoadPackageBase: func(ctx context.Context) domain.PackageBaseStatus {
-				return domain.PackageBaseStatus{Channel: "nixos-26.05", Revision: strings.Repeat("a", 40)}
+				return domain.PackageBaseStatus{Channel: "nixos-26.05", Revision: strings.Repeat("a", 40), Recommended: "nixos-26.11"}
 			},
-			PlanPackageBase: func(ctx context.Context, target string, allow bool, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
+			PlanPackageBase: func(ctx context.Context, target string, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
 				planned++
-				if target != "nixos-26.11" || !allow {
-					t.Fatalf("target=%s allow=%t", target, allow)
+				if target != "nixos-26.11" {
+					t.Fatalf("target=%s", target)
 				}
 				progress(domain.UpdatePlanProgress{Phase: domain.UpdatePlanPhaseBuild, Detail: "Building the controller", Current: 1, Total: 2})
 				return domain.UpdatePlanReport{Kind: "package-base", State: "ready", Target: target, Diff: domain.GitDiff{Content: "+ reviewed base\n"}, PackageBase: &domain.PackageBaseChange{CurrentChannel: "nixos-26.05", TargetChannel: target}}
@@ -94,19 +99,10 @@ func TestSystemUpdateJourneyRequiresReviewAndUsesSeparateSave(t *testing.T) {
 	}
 	next, _ = model.Update(command())
 	model = next.(dashboardModel)
-	if !strings.Contains(model.View().Content, "nixos-26.05") {
+	if !strings.Contains(model.View().Content, "nixos-26.05") || !strings.Contains(model.View().Content, "Move to NixOS 26.11") {
 		t.Fatal(model.View().Content)
 	}
-	next, _ = model.Update(tea.KeyPressMsg{Text: "m"})
-	model = next.(dashboardModel)
-	model.updates.baseTarget = "nixos-26.11"
-	next, command = model.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
-	model = next.(dashboardModel)
-	if command != nil || planned != 0 || !strings.Contains(model.message, "Acknowledge") {
-		t.Fatal("missing acknowledgement bypassed")
-	}
-	next, _ = model.Update(tea.KeyPressMsg{Code: tea.KeySpace, Text: " "})
-	model = next.(dashboardModel)
+	// One key starts the move: nothing to type, nothing to tick.
 	next, command = model.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 	model = next.(dashboardModel)
 	for command != nil && model.screen != dashboardUpdateReview {
@@ -130,17 +126,37 @@ func TestSystemUpdateJourneyRequiresReviewAndUsesSeparateSave(t *testing.T) {
 	}
 }
 
-func TestSystemChannelFormCancelAndTextDoNotTriggerGlobalActions(t *testing.T) {
-	model := dashboardModel{screen: dashboardUpdate, updates: updateModel{packageBase: true, baseEditing: true, baseStatus: domain.PackageBaseStatus{Channel: "nixos-26.05"}}}
-	next, command := model.Update(tea.KeyPressMsg{Text: "q"})
-	model = next.(dashboardModel)
-	if command != nil || model.updates.baseTarget != "q" {
-		t.Fatal("typing quit the form")
-	}
-	next, command = model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
-	model = next.(dashboardModel)
-	if command != nil || model.updates.baseEditing || model.updates.baseTarget != "nixos-26.05" || model.screen != dashboardUpdate {
-		t.Fatal("cancel did not restore channel")
+func TestSystemUpdatePackagesOnlyStaysOnTheChannel(t *testing.T) {
+	for _, test := range []struct {
+		recommended, key, target string
+	}{
+		{"nixos-26.11", "p", "current"},
+		{"", "enter", "current"},
+		{"", "p", ""},
+		{"nixos-26.11", "m", ""},
+		{"", "m", ""},
+	} {
+		targets := []string{}
+		model := dashboardModel{screen: dashboardUpdate, width: 80, height: 24, updates: updateModel{packageBase: true, baseStatus: domain.PackageBaseStatus{Channel: "nixos-26.05", Recommended: test.recommended}},
+			actions: DashboardActions{PlanPackageBase: func(ctx context.Context, target string, _ func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
+				targets = append(targets, target)
+				return domain.UpdatePlanReport{Kind: "package-base", State: "ready", Target: target}
+			}}}
+		key := tea.KeyPressMsg{Text: test.key}
+		if test.key == "enter" {
+			key = tea.KeyPressMsg{Code: tea.KeyEnter}
+		}
+		next, command := model.Update(key)
+		model = next.(dashboardModel)
+		if test.target == "" {
+			if command != nil || model.updates.planning {
+				t.Fatalf("%s with recommendation %q started a plan", test.key, test.recommended)
+			}
+			continue
+		}
+		if command == nil || model.updates.target != test.target {
+			t.Fatalf("%s with recommendation %q: target %q, want %q", test.key, test.recommended, model.updates.target, test.target)
+		}
 	}
 }
 

@@ -246,7 +246,9 @@ that release's notes, so a release is not finished until the site follows it.
   input follow it. `lib.packageBase` describes a reference source/channel;
   `Update Nixorium` must preserve the complete deployment-owned lock node.
   See ADR 0019 and ADR 0020. `package-base` updates own only root nixpkgs, preserve
-  every other lock node, and require explicit unverified-channel acceptance.
+  every other lock node, and accept a channel change only to a NixOS release
+  this Nixorium release was tested on (no acknowledgement: the TUI offers the
+  recommended release, `domain.RecommendedNixOSChannel`, as one action).
   Never bypass actual builds or change `system.stateVersion` automatically.
   Keep docs/updates.md and templates/site/UPDATES.md identical. Runtime/hardware
   certification is separate from build and offline-equivalence evidence.

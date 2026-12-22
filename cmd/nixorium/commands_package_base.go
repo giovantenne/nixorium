@@ -8,6 +8,8 @@ import (
 func parsePackageBaseFlags(result *options, arguments []string, index int) (int, bool, error) {
 	switch arguments[index] {
 	case "--allow-unverified":
+		// Accepted so that earlier commands keep working: a channel change no
+		// longer needs it, since only the tested releases are accepted.
 		result.allowUnverified = true
 	default:
 		return index, false, nil

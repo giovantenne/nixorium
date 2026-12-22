@@ -163,7 +163,7 @@ func runPackageBaseCommand(ctx context.Context, repository string, options optio
 			return 1
 		}
 	case "plan":
-		report := manager.Plan(ctx, repository, options.target, options.allowUnverified, false)
+		report := manager.Plan(ctx, repository, options.target, false, false)
 		if options.json {
 			err = presentation.JSON(stdout, report)
 		} else {
@@ -173,7 +173,7 @@ func runPackageBaseCommand(ctx context.Context, repository string, options optio
 			return 1
 		}
 	case "apply":
-		return runUpdateApply(ctx, manager, repository, stdout, stderr, options.target, options.expect, options.allowUnverified, false, options.yes, options.json)
+		return runUpdateApply(ctx, manager, repository, stdout, stderr, options.target, options.expect, false, false, options.yes, options.json)
 	}
 	return commandOutputError(err, stderr)
 }

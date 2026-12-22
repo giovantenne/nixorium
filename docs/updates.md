@@ -53,16 +53,18 @@ Open Maintenance:
    authorizes a downgrade. Development builds without a release version apply
    no floor.
 2. **Update system and packages** shows the current channel and revision.
-   Enter resolves/builds a newer revision in that same channel. It does not
-   discover or silently select another NixOS release.
-3. For a channel change, press **m**, edit the target, and press **Space** to
-   accept unverified channel compatibility. Enter validates the proposal.
-   A future channel name is only a requested target, not proof it exists or
-   is supported. Resolution/evaluation/build failures still block.
-   Update Nixorium first: each Nixorium release accepts only the NixOS
-   releases it was tested on (3.17.0: nixos-26.05 and nixos-26.11) and
-   refuses any other target. Nixorium 3.16.2 and older do not work on
-   nixos-26.11.
+   When the laboratory follows the current NixOS release, Enter
+   resolves/builds a newer revision in that same channel.
+3. When the laboratory follows an older NixOS release than the one this
+   Nixorium release recommends (3.18.0: nixos-26.11), the screen says that
+   release is available and Enter starts the move to it: there is nothing to
+   type or acknowledge. **p** updates the packages of the current release
+   instead, without moving. Start the move outside lesson time: it downloads
+   and builds most of the system again. Resolution/evaluation/build failures
+   still block. Update Nixorium first: each Nixorium release accepts only the
+   NixOS releases it was tested on (3.17.0 and later: nixos-26.05 and
+   nixos-26.11) and refuses any other target. Nixorium 3.16.2 and older do
+   not work on nixos-26.11.
 4. Review the summary: the release change, the applications whose version
    changes and the changes the new release makes to your own files (see
    [Changes to your own files](#changes-to-your-own-files)). **F4 Details**
@@ -123,8 +125,8 @@ Replace placeholders with real reviewed values. For a deliberate channel
 migration (the example does not assert release availability):
 
 ```sh
-nixorium package-base plan --target nixos-26.11 --allow-unverified
-nixorium package-base apply --target nixos-26.11 --allow-unverified --expect <review-token> --yes
+nixorium package-base plan --target nixos-26.11
+nixorium package-base apply --target nixos-26.11 --expect <review-token> --yes
 ```
 
 Unlike the ordinary TUI save, CLI apply writes only `flake.nix`,
@@ -201,9 +203,10 @@ system. `nixoriumOfflineCheck` compares the selected systems' derivation paths
 against evaluation from the standalone installer in an isolated offline store.
 Neither output should be overridden to bypass failures.
 
-Build success remains explicitly runtime/hardware-unverified. No
-`--allow-unverified` flag bypasses input integrity, clean-state checks,
-readiness, builds, offline consistency or a stale review token.
+Build success remains explicitly runtime/hardware-unverified. Nothing
+bypasses input integrity, clean-state checks, readiness, builds, offline
+consistency or a stale review token. `--allow-unverified`, which channel
+changes needed before 3.18.0, is still accepted and changes nothing.
 
 ## Changes to your own files
 

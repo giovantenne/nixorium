@@ -151,6 +151,11 @@ var Registry = []Migration{
 		Description: "Java 21 becomes Java 25, which the Java extension of Visual Studio Code now requires, wherever the laboratory names it.",
 		Apply:       javaTwentyFive,
 	},
+	{
+		ID:          "2026-12-nixos-move-without-typing",
+		Description: "The update and troubleshooting guides describe the move to a newer NixOS release as Update system and packages now offers it: one Enter, nothing to type or tick.",
+		Apply:       nixosMoveWithoutTyping,
+	},
 }
 
 // javaTwentyFive renames the package jdk21 to jdk25 wherever a deployment

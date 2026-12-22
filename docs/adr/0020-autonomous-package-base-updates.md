@@ -127,6 +127,18 @@ claimed. Legacy-layout migration is a documented, manually reviewed operation,
 not an implemented automatic transformer. Custom mirrored inputs and independent
 single-application pins remain deployment-owned manual operations.
 
+## Amendment 2026-12-22: tested releases instead of an acknowledgement
+
+From 3.17.0 a channel change is accepted only to a NixOS release the running
+Nixorium release was tested on; any other target is refused with the advice to
+update Nixorium first. The acknowledgement of unverified compatibility (the
+TUI check box, `--allow-unverified`) therefore protected nothing and is gone
+in 3.18.0: the CLI still accepts the flag and ignores it. When a laboratory
+follows an older release than the recommended one, Update system and packages
+offers the move to it as its main action; updating the packages of the current
+release stays available. Runtime and hardware compatibility remain unverified
+by builds, as before, and the review still says so.
+
 ## Continuity
 
 Keep source archives/mirrors, lock files, public configuration backups and

@@ -67,7 +67,6 @@ func (model dashboardModel) handleUpdateMessage(message tea.Msg) (tea.Model, tea
 	case dashboardPackageBaseMsg:
 		model.busy = ""
 		model.updates.baseStatus = message.report
-		model.updates.baseTarget = message.report.Channel
 		model.message = operationLogIssues(message.report.Issues)
 		return model, nil
 	case dashboardUpdatePlanProgressMsg:

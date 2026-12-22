@@ -155,7 +155,7 @@ func (m *UpdateManager) Plan(ctx context.Context, repository, target string, all
 
 func (m *UpdateManager) PlanWithProgress(ctx context.Context, repository, target string, allowPrerelease, allowDowngrade bool, progress func(domain.UpdatePlanProgress)) domain.UpdatePlanReport {
 	if m.packageBase {
-		return m.planPackageBase(ctx, repository, target, allowPrerelease, progress)
+		return m.planPackageBase(ctx, repository, target, progress)
 	}
 	emitUpdatePlanProgress(progress, domain.UpdatePlanPhaseInspect, "Checking the deployment repository and selected release", 0, 0)
 	report := domain.UpdatePlanReport{
@@ -328,7 +328,7 @@ func updateReviewToken(report domain.UpdatePlanReport, snapshot domain.UpdateInp
 		_, _ = digest.Write([]byte{0})
 	}
 	if report.Kind != "" {
-		fmt.Fprintf(digest, "%s\x00%t\x00%s\x00", report.Kind, report.AllowUnverified, report.Repository)
+		fmt.Fprintf(digest, "%s\x00%s\x00", report.Kind, report.Repository)
 	}
 	// The files the release's migrations change are part of what is reviewed.
 	if proposal.Migrator != "" {

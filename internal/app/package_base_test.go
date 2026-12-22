@@ -22,9 +22,10 @@ func TestPackageBaseChannelPolicy(t *testing.T) {
 		allow, ready bool
 	}{
 		{"", false, true}, {"current", false, true}, {"nixos-26.05", false, true},
-		{"nixos-26.11", false, false}, {"nixos-26.11", true, true},
+		// A tested release needs no acknowledgement; the old flag changes nothing.
+		{"nixos-26.11", false, true}, {"nixos-26.11", true, true},
 		{"nixos-25.11", true, false}, {"nixos-26.06", true, false}, {"master", true, false},
-		{"nixos-27.05", true, false},
+		{"nixos-27.05", true, false}, {"nixos-27.05", false, false},
 	} {
 		t.Run(test.target, func(t *testing.T) {
 			source := baseSourceFixture()
@@ -47,10 +48,27 @@ func TestPackageBaseChannelPolicy(t *testing.T) {
 	}
 }
 
+func TestPackageBaseStatusRecommendsTheTestedRelease(t *testing.T) {
+	for _, test := range []struct{ channel, recommended string }{
+		{"nixos-26.05", "nixos-26.11"},
+		{"nixos-26.11", ""},
+		{"nixos-27.05", ""},
+		{"nixos-unstable", ""},
+		{"", ""},
+	} {
+		source := baseSourceFixture()
+		source.snapshot.CurrentRef = test.channel
+		status := NewPackageBaseManager(source).PackageBaseStatus(t.TempDir())
+		if status.Recommended != test.recommended {
+			t.Errorf("%q: recommended %q, want %q", test.channel, status.Recommended, test.recommended)
+		}
+	}
+}
+
 func TestPackageBaseReviewedProposalCannotChange(t *testing.T) {
 	for _, mutate := range []func(*domain.UpdatePlanReport){
 		func(p *domain.UpdatePlanReport) { p.Proposal.LockContent = []byte("unreviewed") },
-		func(p *domain.UpdatePlanReport) { p.AllowUnverified = !p.AllowUnverified },
+		func(p *domain.UpdatePlanReport) { p.Target = "nixos-26.11" },
 		func(p *domain.UpdatePlanReport) { p.Repository += "-different" },
 		func(p *domain.UpdatePlanReport) { p.Kind = "" },
 	} {

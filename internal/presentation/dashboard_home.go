@@ -97,7 +97,7 @@ var installationAreaTasks = []dashboardTask{
 var administrationTasks = []dashboardTask{
 	{id: "settings", shortcut: "e", title: "Change settings", description: "Network, account names and passwords, regional values, browser, Git and controller keys"},
 	{id: "diagnostics", shortcut: "i", title: "Diagnostics", description: "Check the lab and see recovery instructions"},
-	{id: "package-base", shortcut: "b", title: "Update system and packages", description: "Refresh the NixOS base or review a channel migration"},
+	{id: "package-base", shortcut: "b", title: "Update system and packages", description: "Refresh the NixOS base or move to a newer NixOS release"},
 	{id: "update", shortcut: "u", title: "Update Nixorium", description: "Choose master or a release fetched from the configured upstream"},
 	{id: "logs", shortcut: "l", title: "View operation logs", description: "Recent outcomes and bounded deployment log tails"},
 	{id: "backup", shortcut: "y", title: "Back up lab", description: "Save an encrypted file or keep a private Git repository up to date"},

@@ -6,6 +6,24 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Moving a laboratory to a newer NixOS release takes one key. When the
+  laboratory follows an older release than the one this Nixorium release
+  recommends (nixos-26.11), Update system and packages says that release is
+  available and Enter starts the move: nothing to type, no check box to tick.
+  `p` updates the packages of the current release instead. The review, the
+  save and the controller update are unchanged, and the result screen still
+  offers Update computers. The yellow notice on the Overview says the same.
+- A NixOS release change no longer asks for an acknowledgement of unverified
+  compatibility: since 3.17.0 only the releases a Nixorium release was tested
+  on are accepted. The `m` key and its typed channel are gone from the TUI;
+  `nixorium package-base plan --target nixos-26.11` still changes the release
+  from the command line, and `--allow-unverified` is accepted and ignored.
+- Update Nixorium updates the laboratory's UPDATES.md and TROUBLESHOOTING.md
+  to describe the new screen (migration 2026-12-nixos-move-without-typing). A
+  guide edited by hand is left as it is and shown as a manual change.
+
 ## [3.17.1] - 2026-12-21
 
 ### Fixed

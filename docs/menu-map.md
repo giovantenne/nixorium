@@ -34,7 +34,7 @@ Maintenance → Change settings → Git (g): Student and administrator commit id
 Maintenance → Change settings → Student snapshots (s): How many past sessions each student computer keeps
 Maintenance → Change settings → Student workspace (w): Desktop, dock, editor extensions and initial student preferences
 Maintenance → Diagnostics (i): Check the lab and see recovery instructions
-Maintenance → Update system and packages (b): Refresh the NixOS base or review a channel migration
+Maintenance → Update system and packages (b): Refresh the NixOS base or move to a newer NixOS release
 Maintenance → Update Nixorium (u): Choose master or a release fetched from the configured upstream
 Maintenance → View operation logs (l): Recent outcomes and bounded deployment log tails
 Maintenance → Back up lab (y): Save an encrypted file or keep a private Git repository up to date
