@@ -157,7 +157,8 @@ Daily: version, system mode, client count band and boot status;
 an identifier that changes every month.
 
 No names, files, logs or configuration files are included.
-Sent to telemetry.nixorium.org via Cloudflare, which sees your IP.
+Sent via Cloudflare to our server in Germany. Both see your IP address;
+we do not store it.
 
 Disable anytime in Maintenance. See Privacy & retention for details.
 

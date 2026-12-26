@@ -6,6 +6,14 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The privacy text of the optional adoption statistics describes where reports
+  go now: through Cloudflare to a server in Germany, with private backups in the
+  European Union from which deleted records disappear within about 8 days. The
+  connection's IP address is still not stored. Statistics stay off by default,
+  the report itself is unchanged, and a saved choice is kept.
+
 ## [3.18.1] - 2026-12-22
 
 ### Fixed

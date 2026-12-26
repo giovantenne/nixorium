@@ -21,20 +21,20 @@ band, historical client boot status and a pseudonym changing each UTC month.
 These are pseudonymous statistics, not guaranteed anonymous data.
 No names, hostnames, files, logs or configuration files are included.
 
-Reports go to telemetry.nixorium.org via Cloudflare. Cloudflare receives your
-connection IP. We do not store it in adoption records or application logs.
-The Worker uses it transiently to limit excessive requests.
+Reports go through Cloudflare to our server in Germany, rented from Hetzner.
+Both receive your connection IP. We do not store it in adoption records or
+server logs. The server uses it transiently to limit excessive requests.
 Cloudflare's own infrastructure processing follows its privacy policy:
 https://www.cloudflare.com/privacypolicy/
 
 Daily records: scheduled cleanup deletes records aged 89 days or more,
-normally within 90 days of receipt. Outages or exhausted Cloudflare quotas
-can delay deletion; records aged 90 days are excluded from reports.
+normally within 90 days of receipt. Outages can delay deletion;
+records aged 90 days are excluded from reports.
 Monthly aggregate totals contain no identifiers and are kept for 24 calendar
 months, including the current month, with scheduled expiry cleanup.
-Cloudflare D1 recovery history on our Free plan lasts 7 days. Deleted records
-may remain recoverable for up to 7 further days. We create no separate exports
-or backups of adoption records. Worker request logging is disabled.
+Private backups are kept in Cloudflare storage in the European Union. Deleted
+records disappear from them within about 8 further days. The server log records
+that a report arrived, without your IP address or the program name.
 
 Disable sharing anytime in Maintenance to stop future reports and remove
 the local identity. Previously received reports follow the retention rules;

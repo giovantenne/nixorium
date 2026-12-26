@@ -41,7 +41,7 @@ HEAD requests and direct GitHub downloads are not counted. The counter stores
 only the day and total, with no cookies, IP addresses, user agents or visitor
 identifiers; Cloudflare still receives the connection IP. Daily totals are kept
 for 24 calendar months and are not linked to controller reports. Counting is
-best effort, so service outages or quotas can cause undercounts.
+best effort, so service outages can cause undercounts.
 
 Downloading the installer never enables daily controller telemetry. The
 controller administrator makes that separate choice in the TUI after installation.
@@ -78,8 +78,11 @@ logs, credentials, files and student screens. Unsupported version strings become
 ## Privacy and retention
 
 These are minimized **pseudonymous**, not guaranteed anonymous, statistics.
-Cloudflare receives the source connection IP while serving the request; the
-application does not store it, headers or request bodies in application logs.
+Reports pass through Cloudflare to a server in Germany rented from Hetzner. Both
+receive the source connection IP while serving the request. The server uses it
+transiently to limit excessive requests; it is not stored in adoption records or
+server logs, and neither are headers or request bodies. The server log keeps only
+technical details of each report (time, outcome, duration and size) for 14 days.
 Unusual combinations of version and lab size may still be recognizable.
 
 The random secret stays in `/var/lib/nixorium/telemetry`, outside Git, the Nix
@@ -95,20 +98,17 @@ Its purpose is to understand adoption and lab sizes and prioritize development.
 
 Scheduled daily cleanup deletes individual observations aged 89 days or more,
 normally within 90 days of server receipt, without a fixed row cap or dependence
-on successful aggregation. Outages or exhausted Cloudflare quotas can delay
-physical deletion; records aged 90 days are excluded from report calculations.
+on successful aggregation. Outages can delay physical deletion; records aged 90 days are excluded from report calculations.
 ID-free monthly aggregates and separate installer totals retain 24 calendar
 months including the current month, with scheduled cleanup and report filtering.
 If expiry preceded delayed aggregation, the monthly result stays provisional.
 
-On the deployed Workers Free plan, Cloudflare D1 recovery history lasts
-[7 days](https://developers.cloudflare.com/d1/reference/time-travel/), so deleted
-records may remain recoverable for up to 7 further days. The service creates no
-separate adoption-record exports or backups, and Worker request logging is disabled.
-Cloudflare's infrastructure processing follows its
-[privacy policy](https://www.cloudflare.com/privacypolicy/); disabling Worker
-logs does not mean the provider processes no connection data. This is not a
-guarantee of exclusively European processing.
+To recover from a failure, the database is copied to private Cloudflare storage
+in the European Union. Deleted records disappear from these backups within about
+8 further days. Cloudflare's infrastructure processing follows its
+[privacy policy](https://www.cloudflare.com/privacypolicy/). Because connections
+pass through its network, this is not a guarantee of exclusively European
+processing.
 
 `disable` stops new dispatches and removes the local secret and attempt history.
 It waits for an already-running bounded request to finish; transmitted bytes
@@ -120,10 +120,9 @@ can be reset with `nixorium telemetry disable`.
 ## Offline operation and troubleshooting
 
 The controller tries once per UTC day, with a randomized timer and a five-second
-HTTPS deadline. It sends the current state without a backlog. Failed requests,
-an unavailable endpoint or exhausted Cloudflare Free quotas do not block lab
-operations. A month mismatch from an incorrect clock is rejected by the server;
-check normal system time synchronization rather than changing telemetry state.
+HTTPS deadline. It sends the current state without a backlog. Failed requests
+or an unavailable endpoint do not block lab operations. A month mismatch from an
+incorrect clock is rejected by the server; check normal system time synchronization rather than changing telemetry state.
 
 Use `nixorium telemetry status` to see the last attempt, last success and a fixed
 result category. To stop participation, use the disable command. If the feature
