@@ -6,6 +6,8 @@ The project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.18.2] - 2026-12-26
+
 ### Changed
 
 - The privacy text of the optional adoption statistics describes where reports
